@@ -1,4 +1,8 @@
 import axios from "axios";
+import { lerSessao } from "./sessaoStorage";
+
+/** Evento disparado quando a API responde 401 (sessão expirada ou inválida). */
+export const EVENTO_SESSAO_EXPIRADA = "solarquote:sessao-expirada";
 
 /**
  * Cliente HTTP único do sistema. Todos os services usam esta instância.
@@ -32,9 +36,23 @@ export function normalizarErro(error) {
   return { status: 0, mensagem: "Não foi possível conectar ao servidor.", campos: [] };
 }
 
+// envia o token em todas as requisições
+api.interceptors.request.use((config) => {
+  const sessao = lerSessao();
+  if (sessao) config.headers.Authorization = `Bearer ${sessao.token}`;
+  return config;
+});
+
 api.interceptors.response.use(
   (response) => response,
-  (error) => Promise.reject(normalizarErro(error))
+  (error) => {
+    const erro = normalizarErro(error);
+    const ehLogin = error.config?.url?.endsWith("/auth/login");
+    if (erro.status === 401 && !ehLogin) {
+      window.dispatchEvent(new Event(EVENTO_SESSAO_EXPIRADA));
+    }
+    return Promise.reject(erro);
+  }
 );
 
 export default api;

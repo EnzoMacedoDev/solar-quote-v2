@@ -3,6 +3,7 @@ import { Component, X } from "lucide-react";
 import { ITENS_NAVEGACAO } from "../../routes/navegacao";
 import { cn } from "../../utils/cn";
 import Logo from "./Logo";
+import UsuarioMenu from "./UsuarioMenu";
 
 function ItemMenu({ to, label, icon: Icone, end }) {
   return (
@@ -78,6 +79,8 @@ export default function Sidebar({ aberta, onFechar }) {
             </div>
           )}
         </nav>
+
+        <UsuarioMenu />
       </aside>
     </>
   );
