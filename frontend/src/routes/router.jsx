@@ -1,0 +1,24 @@
+import { createBrowserRouter } from "react-router-dom";
+import AppLayout from "../layouts/AppLayout";
+import CalculadoraPage from "../pages/Calculadora/CalculadoraPage";
+import ComponentesPage from "../pages/Componentes/ComponentesPage";
+import DashboardPage from "../pages/Dashboard/DashboardPage";
+import NaoEncontradaPage from "../pages/NaoEncontrada/NaoEncontradaPage";
+import OrcamentosPage from "../pages/Orcamentos/OrcamentosPage";
+import PaineisPage from "../pages/Paineis/PaineisPage";
+
+const rotasDesenvolvimento = import.meta.env.DEV ? [{ path: "componentes", element: <ComponentesPage /> }] : [];
+
+export const router = createBrowserRouter([
+  {
+    element: <AppLayout />,
+    children: [
+      { index: true, element: <DashboardPage /> },
+      { path: "calculadora", element: <CalculadoraPage /> },
+      { path: "orcamentos", element: <OrcamentosPage /> },
+      { path: "paineis", element: <PaineisPage /> },
+      ...rotasDesenvolvimento,
+      { path: "*", element: <NaoEncontradaPage /> },
+    ],
+  },
+]);

@@ -1,0 +1,20 @@
+# Variáveis de ambiente (credenciais)
+.env
+
+# Build
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# IntelliJ
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# VS Code
+.vscode/
+
+# Sistema
+.DS_Store
+Thumbs.db
+*.log

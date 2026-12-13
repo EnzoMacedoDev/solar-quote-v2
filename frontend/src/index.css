@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+/*
+ * Identidade visual do SolarQuote (GDS Solar).
+ * brand = verde-escuro (cor principal) · sol = amarelo solar (destaque).
+ * Use sempre estes tokens (ex.: bg-brand-900, text-sol-400) em vez de cores soltas.
+ * Cores de status dos orçamentos ficam em src/utils/statusOrcamento.js.
+ */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand-50: #f0f7f3;
+  --color-brand-100: #dcede3;
+  --color-brand-200: #b9dbc8;
+  --color-brand-300: #8cc2a6;
+  --color-brand-400: #5aa17f;
+  --color-brand-500: #3a8463;
+  --color-brand-600: #2a6a4e;
+  --color-brand-700: #225640;
+  --color-brand-800: #1a4433;
+  --color-brand-900: #143528;
+  --color-brand-950: #0f2a1f;
+
+  --color-sol-50: #fefce8;
+  --color-sol-100: #fef9c3;
+  --color-sol-200: #fef08a;
+  --color-sol-300: #fde047;
+  --color-sol-400: #facc15;
+  --color-sol-500: #eab308;
+  --color-sol-600: #ca8a04;
+  --color-sol-700: #a16207;
+
+  --animate-fade-in: fade-in 150ms ease-out;
+  --animate-modal-in: modal-in 180ms ease-out;
+  --animate-toast-in: toast-in 200ms ease-out;
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+  }
+  @keyframes modal-in {
+    from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  }
+  @keyframes toast-in {
+    from { opacity: 0; transform: translateY(8px); }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    @apply bg-slate-50 font-sans text-slate-800;
+  }
+}
