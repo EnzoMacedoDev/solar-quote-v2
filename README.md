@@ -54,6 +54,16 @@ Em desenvolvimento existe a página **Componentes** (menu lateral), um guia visu
 
 Em desenvolvimento o Vite repassa as chamadas `/api` para `localhost:8080`, então não é preciso configurar nada no `frontend/.env`.
 
+## Testes automáticos
+
+A regra de cálculo (painéis × potência → kWp → kWh) existe no backend e no frontend.
+Os dois lados são testados com os mesmos exemplos oficiais (ex.: 9 × 615 Wp = 5,535 kWp → 702,95 kWh).
+
+```bash
+cd backend && ./mvnw test     # Windows: mvnw.cmd test
+cd frontend && npm test
+```
+
 ## Problemas comuns
 
 | Mensagem | Causa provável |
