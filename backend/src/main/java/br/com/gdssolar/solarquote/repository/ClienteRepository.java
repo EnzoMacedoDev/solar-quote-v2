@@ -8,7 +8,8 @@ import java.util.Optional;
 
 public interface ClienteRepository extends JpaRepository<Cliente, Long> {
 
-    Optional<Cliente> findByNomeIgnoreCase(String nome);
+    /** Os clientes são separados por usuário (dono). */
+    Optional<Cliente> findByUsuarioIdAndNomeIgnoreCase(Long usuarioId, String nome);
 
-    List<Cliente> findTop10ByNomeContainingIgnoreCaseOrderByNomeAsc(String trecho);
+    List<Cliente> findTop10ByUsuarioIdAndNomeContainingIgnoreCaseOrderByNomeAsc(Long usuarioId, String trecho);
 }

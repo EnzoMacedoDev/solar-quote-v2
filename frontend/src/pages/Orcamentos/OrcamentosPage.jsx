@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
-import { Eye, FileText, Pencil, Plus, RefreshCw, Search, SearchX, Trash2, TriangleAlert } from "lucide-react";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { Download, Eye, FileText, Pencil, Plus, RefreshCw, Search, SearchX, Trash2, TriangleAlert } from "lucide-react";
 import ContadoresStatus from "../../components/orcamentos/ContadoresStatus";
 import OrcamentoDetalheModal from "../../components/orcamentos/OrcamentoDetalheModal";
 import OrcamentoFormModal from "../../components/orcamentos/OrcamentoFormModal";
@@ -15,14 +15,17 @@ import Pagination from "../../components/ui/Pagination";
 import { PageLoader } from "../../components/ui/Spinner";
 import { useDebounce } from "../../hooks/useDebounce";
 import { useContagemOrcamentos, useOrcamentos } from "../../hooks/useOrcamentos";
+import { usePdfOrcamento } from "../../hooks/usePdfOrcamento";
 import { useToast } from "../../hooks/useToast";
 import { buscarOrcamento, excluirOrcamento } from "../../services/orcamentoService";
 import { cn } from "../../utils/cn";
-import { STATUS_ORCAMENTO } from "../../utils/statusOrcamento";
+import { ORDEM_STATUS, STATUS_ORCAMENTO } from "../../utils/statusOrcamento";
 
 export default function OrcamentosPage() {
+  const [parametros] = useSearchParams();
   const [busca, setBusca] = useState("");
-  const [status, setStatus] = useState("");
+  // ?status=APROVADO (vindo do Dashboard) já abre a lista filtrada
+  const [status, setStatus] = useState(() => (ORDEM_STATUS.includes(parametros.get("status")) ? parametros.get("status") : ""));
   const [pagina, setPagina] = useState(0);
   // formulario: null (fechado) · { inicial } (novo) · { orcamento } (edição)
   const [formulario, setFormulario] = useState(null);
@@ -30,6 +33,7 @@ export default function OrcamentosPage() {
   const [carregandoEdicaoId, setCarregandoEdicaoId] = useState(null);
   const [paraExcluir, setParaExcluir] = useState(null);
   const toast = useToast();
+  const pdf = usePdfOrcamento();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -103,6 +107,7 @@ export default function OrcamentosPage() {
   const acoes = (o) => (
     <div className="flex items-center justify-end gap-1">
       <Button size="sm" variant="ghost" icon={Eye} onClick={() => setVisualizandoId(o.id)} aria-label={`Visualizar ${o.codigo}`} title="Visualizar" />
+      <Button size="sm" variant="ghost" icon={Download} loading={pdf.gerando === o.id} onClick={() => pdf.baixar(o)} aria-label={`Baixar PDF de ${o.codigo}`} title="Baixar PDF" />
       <Button size="sm" variant="ghost" icon={Pencil} loading={carregandoEdicaoId === o.id} onClick={() => abrirEdicao(o.id)} aria-label={`Editar ${o.codigo}`} title="Editar" />
       <Button size="sm" variant="danger-ghost" icon={Trash2} onClick={() => setParaExcluir(o)} aria-label={`Excluir ${o.codigo}`} title="Excluir" />
     </div>

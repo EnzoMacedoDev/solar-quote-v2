@@ -43,3 +43,20 @@ export async function buscarHistoricoOrcamento(id) {
 export async function excluirOrcamento(id) {
   await api.delete(`/orcamentos/${id}`);
 }
+
+/** Nome do arquivo informado pelo backend no cabeçalho Content-Disposition. */
+function nomeDoArquivo(cabecalho, padrao) {
+  const utf8 = /filename\*=UTF-8''([^;]+)/i.exec(cabecalho ?? "");
+  if (utf8) return decodeURIComponent(utf8[1]);
+  const simples = /filename="?([^";]+)"?/i.exec(cabecalho ?? "");
+  return simples ? simples[1] : padrao;
+}
+
+/** Retorna { blob, nome } com o PDF do orçamento. */
+export async function gerarPdfOrcamento(id, codigo) {
+  const resposta = await api.get(`/orcamentos/${id}/pdf`, { responseType: "blob", timeout: 30000 });
+  return {
+    blob: resposta.data,
+    nome: nomeDoArquivo(resposta.headers["content-disposition"], `Orcamento ${codigo}.pdf`),
+  };
+}

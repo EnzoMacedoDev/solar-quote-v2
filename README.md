@@ -64,6 +64,12 @@ cd backend && ./mvnw test     # Windows: mvnw.cmd test
 cd frontend && npm test
 ```
 
+O teste do PDF também gera arquivos de exemplo para conferir o visual:
+`backend/target/orcamento-exemplo.pdf` e `backend/target/orcamento-muitos-itens.pdf`.
+
+As imagens de cabeçalho e rodapé do PDF ficam em `backend/src/main/resources/pdf/`
+(`cabecalho.jpg` e `rodape.jpg`). Para trocar, basta substituir os arquivos mantendo os nomes.
+
 ## Problemas comuns
 
 | Mensagem | Causa provável |
@@ -128,6 +134,13 @@ frontend/src/
   utils/               formatadores, arredondamento, status dos orçamentos
 ```
 
+## Dados por usuário
+
+- **Orçamentos e clientes são individuais:** cada usuário vê, edita, exclui e gera PDF apenas dos próprios.
+  Acessar o orçamento de outro usuário responde 404 (não encontrado).
+- **Painéis solares são um catálogo único** da empresa, compartilhado por todos.
+- **A numeração dos orçamentos é única** da empresa (ORC-2026-0001, 0002...), por isso cada usuário vê números salteados.
+
 ## API
 
 | Método | Endereço | Login? | Descrição |
@@ -151,5 +164,6 @@ frontend/src/
 | PATCH | `/api/orcamentos/{id}/status` | sim | Muda o status `{ status }` e registra no histórico |
 | GET | `/api/orcamentos/{id}/historico` | sim | Histórico de status |
 | DELETE | `/api/orcamentos/{id}` | sim | Exclusão lógica (some das listas, continua no banco) |
+| GET | `/api/orcamentos/{id}/pdf?download=false` | sim | PDF do orçamento (modelo GDS Solar) |
 
 Rotas com login exigem o cabeçalho `Authorization: Bearer {token}`.

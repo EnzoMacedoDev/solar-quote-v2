@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import { CircleAlert, Eye, EyeOff, Lock, LogIn, Mail } from "lucide-react";
 import Logo from "../../components/layout/Logo";
 import Button from "../../components/ui/Button";
@@ -19,8 +19,6 @@ function validar({ email, senha }) {
 export default function LoginPage() {
   const { autenticado, login } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
-  const destino = location.state?.voltarPara || "/";
 
   const [campos, setCampos] = useState({ email: "", senha: "" });
   const [erros, setErros] = useState({});
@@ -28,7 +26,8 @@ export default function LoginPage() {
   const [mostrarSenha, setMostrarSenha] = useState(false);
   const [enviando, setEnviando] = useState(false);
 
-  if (autenticado) return <Navigate to={destino} replace />;
+  // depois do login, sempre o Dashboard
+  if (autenticado) return <Navigate to="/" replace />;
 
   const alterar = (campo) => (evento) => {
     setCampos((atual) => ({ ...atual, [campo]: evento.target.value }));
@@ -45,7 +44,7 @@ export default function LoginPage() {
     setEnviando(true);
     try {
       await login(campos.email.trim(), campos.senha);
-      navigate(destino, { replace: true });
+      navigate("/", { replace: true });
     } catch (erro) {
       setErroGeral(erro.mensagem);
       setEnviando(false);

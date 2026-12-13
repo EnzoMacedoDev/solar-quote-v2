@@ -37,6 +37,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+/**
+ * Orçamentos são individuais: cada usuário só lista, vê, edita e exclui os que criou.
+ * Tentar acessar o orçamento de outro usuário responde "não encontrado".
+ */
 @Service
 public class OrcamentoService {
 
@@ -64,7 +68,8 @@ public class OrcamentoService {
     }
 
     @Transactional(readOnly = true)
-    public PaginaResponse<OrcamentoResumoResponse> listar(String busca, StatusOrcamento status, int pagina, int tamanho) {
+    public PaginaResponse<OrcamentoResumoResponse> listar(UsuarioAutenticado usuario, String busca, StatusOrcamento status,
+                                                          int pagina, int tamanho) {
         String padrao = "%" + (busca == null ? "" : busca.trim().toLowerCase(Locale.ROOT)) + "%";
         Pageable paginacao = PageRequest.of(
                 Math.max(pagina, 0),
@@ -72,19 +77,19 @@ public class OrcamentoService {
                 Sort.by(Sort.Direction.DESC, "criadoEm").and(Sort.by(Sort.Direction.DESC, "id")));
 
         Page<Orcamento> resultado = status == null
-                ? orcamentoRepository.pesquisar(padrao, paginacao)
-                : orcamentoRepository.pesquisarPorStatus(padrao, status, paginacao);
+                ? orcamentoRepository.pesquisar(usuario.id(), padrao, paginacao)
+                : orcamentoRepository.pesquisarPorStatus(usuario.id(), padrao, status, paginacao);
 
         return PaginaResponse.de(resultado, OrcamentoMapper::resumo);
     }
 
     @Transactional(readOnly = true)
-    public ContagemOrcamentosResponse contar() {
+    public ContagemOrcamentosResponse contar(UsuarioAutenticado usuario) {
         Map<StatusOrcamento, Long> porStatus = new EnumMap<>(StatusOrcamento.class);
         for (StatusOrcamento status : StatusOrcamento.values()) {
             porStatus.put(status, 0L);
         }
-        for (Object[] linha : orcamentoRepository.contarPorStatus()) {
+        for (Object[] linha : orcamentoRepository.contarPorStatus(usuario.id())) {
             porStatus.put((StatusOrcamento) linha[0], (Long) linha[1]);
         }
         long total = porStatus.values().stream().mapToLong(Long::longValue).sum();
@@ -92,8 +97,8 @@ public class OrcamentoService {
     }
 
     @Transactional(readOnly = true)
-    public OrcamentoDetalheResponse buscar(Long id) {
-        return OrcamentoMapper.detalhe(encontrar(id));
+    public OrcamentoDetalheResponse buscar(Long id, UsuarioAutenticado usuario) {
+        return OrcamentoMapper.detalhe(encontrar(id, usuario));
     }
 
     /**
@@ -115,7 +120,7 @@ public class OrcamentoService {
         orcamento.setCodigo(codigoService.proximoCodigo());
         orcamento.setStatus(StatusOrcamento.EM_ELABORACAO);
         orcamento.setCriadoPor(usuario);
-        preencherDadosGerais(orcamento, dados);
+        preencherDadosGerais(orcamento, dados, usuario);
         orcamento.definirSistema(montarSistema(new SistemaFotovoltaico(), painel, dados.quantidadePaineis()));
         orcamento.substituirItens(montarItens(dados.itensOuVazio()));
 
@@ -132,8 +137,8 @@ public class OrcamentoService {
      * o novo precisa estar ativo e seus dados atuais são copiados.
      */
     @Transactional
-    public OrcamentoDetalheResponse atualizar(Long id, OrcamentoRequest dados) {
-        Orcamento orcamento = encontrar(id);
+    public OrcamentoDetalheResponse atualizar(Long id, OrcamentoRequest dados, UsuarioAutenticado autenticado) {
+        Orcamento orcamento = encontrar(id, autenticado);
         SistemaFotovoltaico sistema = orcamento.getSistema();
 
         if (sistema.getPainel().getId().equals(dados.painelId())) {
@@ -152,7 +157,7 @@ public class OrcamentoService {
             montarSistema(sistema, novoPainel, dados.quantidadePaineis());
         }
 
-        preencherDadosGerais(orcamento, dados);
+        preencherDadosGerais(orcamento, dados, orcamento.getCriadoPor());
         orcamento.substituirItens(montarItens(dados.itensOuVazio()));
         orcamento.setAtualizadoEm(Instant.now());
 
@@ -162,7 +167,7 @@ public class OrcamentoService {
     /** Muda o status e registra no histórico. Escolher o status atual não faz nada. */
     @Transactional
     public OrcamentoDetalheResponse alterarStatus(Long id, StatusOrcamento novoStatus, UsuarioAutenticado autenticado) {
-        Orcamento orcamento = encontrar(id);
+        Orcamento orcamento = encontrar(id, autenticado);
         StatusOrcamento anterior = orcamento.getStatus();
 
         if (anterior != novoStatus) {
@@ -177,19 +182,19 @@ public class OrcamentoService {
 
     /** Exclusão lógica: some das listas e indicadores, mas continua no banco. */
     @Transactional
-    public void excluir(Long id) {
-        Orcamento orcamento = encontrar(id);
+    public void excluir(Long id, UsuarioAutenticado usuario) {
+        Orcamento orcamento = encontrar(id, usuario);
         orcamento.setExcluidoEm(Instant.now());
     }
 
     @Transactional(readOnly = true)
-    public List<HistoricoStatusResponse> historico(Long id) {
-        encontrar(id);
+    public List<HistoricoStatusResponse> historico(Long id, UsuarioAutenticado usuario) {
+        encontrar(id, usuario);
         return historicoRepository.listarPorOrcamento(id).stream().map(HistoricoStatusResponse::de).toList();
     }
 
-    private void preencherDadosGerais(Orcamento orcamento, OrcamentoRequest dados) {
-        orcamento.setCliente(clienteService.obterOuCriar(dados.clienteNome()));
+    private void preencherDadosGerais(Orcamento orcamento, OrcamentoRequest dados, Usuario dono) {
+        orcamento.setCliente(clienteService.obterOuCriar(dados.clienteNome(), dono));
         orcamento.setLocalInstalacao(dados.localInstalacao().trim());
         orcamento.setValorEntrada(dados.valorEntrada());
         orcamento.setValorInstalacao(dados.valorInstalacao());
@@ -222,8 +227,9 @@ public class OrcamentoService {
         }).toList();
     }
 
-    private Orcamento encontrar(Long id) {
-        return orcamentoRepository.buscarAtivo(id)
+    /** Só encontra orçamentos do próprio usuário. */
+    private Orcamento encontrar(Long id, UsuarioAutenticado usuario) {
+        return orcamentoRepository.buscarAtivo(id, usuario.id())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Orçamento não encontrado."));
     }
 

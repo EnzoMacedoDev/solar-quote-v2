@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { FileText, History, ListChecks, Pencil, RefreshCw, SolarPanel, Trash2, User, Wallet } from "lucide-react";
+import { Download, FileText, History, ListChecks, Pencil, RefreshCw, SolarPanel, Trash2, User, Wallet } from "lucide-react";
 import Button from "../ui/Button";
 import Modal from "../ui/Modal";
 import Select from "../ui/Select";
@@ -7,6 +7,7 @@ import { PageLoader } from "../ui/Spinner";
 import StatusBadge from "../ui/StatusBadge";
 import HistoricoStatus from "./HistoricoStatus";
 import SecaoFormulario from "./SecaoFormulario";
+import { usePdfOrcamento } from "../../hooks/usePdfOrcamento";
 import { useToast } from "../../hooks/useToast";
 import { alterarStatusOrcamento, buscarHistoricoOrcamento, buscarOrcamento } from "../../services/orcamentoService";
 import { formatarData, formatarKwh, formatarKwp, formatarMoeda, formatarNumero, formatarWp } from "../../utils/formatadores";
@@ -29,6 +30,7 @@ function Campo({ rotulo, children }) {
  */
 export default function OrcamentoDetalheModal({ orcamentoId, onClose, onEditar, onExcluir, onAlterado }) {
   const toast = useToast();
+  const pdf = usePdfOrcamento();
   const [orcamento, setOrcamento] = useState(null);
   const [historico, setHistorico] = useState([]);
   const [erro, setErro] = useState(null);
@@ -173,7 +175,10 @@ export default function OrcamentoDetalheModal({ orcamentoId, onClose, onEditar, 
               Excluir
             </Button>
             <Button icon={Pencil} onClick={() => onEditar(orcamento)}>Editar</Button>
-            <Button variant="primary" onClick={onClose}>Fechar</Button>
+            <Button icon={Download} onClick={() => pdf.baixar(orcamento)} disabled={pdf.gerando !== null}>Baixar PDF</Button>
+            <Button variant="primary" icon={FileText} onClick={() => pdf.visualizar(orcamento)} loading={pdf.gerando === orcamento.id}>
+              Visualizar PDF
+            </Button>
           </>
         )
       }

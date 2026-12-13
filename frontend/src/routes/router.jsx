@@ -8,8 +8,11 @@ import NaoEncontradaPage from "../pages/NaoEncontrada/NaoEncontradaPage";
 import OrcamentosPage from "../pages/Orcamentos/OrcamentosPage";
 import PaineisPage from "../pages/Paineis/PaineisPage";
 import RotaProtegida from "./RotaProtegida";
+import SomenteDesenvolvedor from "./SomenteDesenvolvedor";
 
-const rotasDesenvolvimento = import.meta.env.DEV ? [{ path: "componentes", element: <ComponentesPage /> }] : [];
+const rotasDesenvolvimento = import.meta.env.DEV
+  ? [{ path: "componentes", element: <SomenteDesenvolvedor><ComponentesPage /></SomenteDesenvolvedor> }]
+  : [];
 
 export const router = createBrowserRouter([
   { path: "/login", element: <LoginPage /> },

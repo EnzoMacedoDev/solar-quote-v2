@@ -1,5 +1,7 @@
 import { NavLink } from "react-router-dom";
 import { Component, X } from "lucide-react";
+import { podeVerComponentes } from "../../config/acesso";
+import { useAuth } from "../../hooks/useAuth";
 import { ITENS_NAVEGACAO } from "../../routes/navegacao";
 import { cn } from "../../utils/cn";
 import Logo from "./Logo";
@@ -35,6 +37,8 @@ function ItemMenu({ to, label, icon: Icone, end }) {
  * que abre pelo botão do header (aberta / onFechar).
  */
 export default function Sidebar({ aberta, onFechar }) {
+  const { usuario } = useAuth();
+
   return (
     <>
       <div
@@ -72,7 +76,7 @@ export default function Sidebar({ aberta, onFechar }) {
             <ItemMenu key={item.to} {...item} />
           ))}
 
-          {import.meta.env.DEV && (
+          {podeVerComponentes(usuario) && (
             <div className="pt-6">
               <p className="px-3 pb-2 text-xs font-medium tracking-wider text-brand-400 uppercase">Desenvolvimento</p>
               <ItemMenu to="/componentes" label="Componentes" icon={Component} />

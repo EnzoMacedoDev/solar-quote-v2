@@ -4,7 +4,7 @@ import { contarOrcamentos, listarOrcamentos } from "../services/orcamentoService
 const PAGINA_VAZIA = { conteudo: [], pagina: 0, tamanho: 20, totalElementos: 0, totalPaginas: 0 };
 
 /** Página de orçamentos com filtros. Só vale a resposta da busca mais recente. */
-export function useOrcamentos({ busca, status, pagina }) {
+export function useOrcamentos({ busca = "", status = "", pagina = 0, tamanho = 20 }) {
   const [dados, setDados] = useState(PAGINA_VAZIA);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState(null);
@@ -15,14 +15,14 @@ export function useOrcamentos({ busca, status, pagina }) {
     setCarregando(true);
     setErro(null);
     try {
-      const resposta = await listarOrcamentos({ busca, status, pagina });
+      const resposta = await listarOrcamentos({ busca, status, pagina, tamanho });
       if (id === ultima.current) setDados(resposta);
     } catch (e) {
       if (id === ultima.current) setErro(e.mensagem);
     } finally {
       if (id === ultima.current) setCarregando(false);
     }
-  }, [busca, status, pagina]);
+  }, [busca, status, pagina, tamanho]);
 
   useEffect(() => {
     carregar();

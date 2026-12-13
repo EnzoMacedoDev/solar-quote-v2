@@ -90,9 +90,10 @@ public class PainelService {
         PainelSolar painel = encontrar(id);
         long usos = sistemaRepository.countByPainelId(id);
         if (usos > 0) {
-            throw new RegraNegocioException("O painel \"" + painel.getNome() + "\" já foi usado em " + usos
-                    + (usos == 1 ? " orçamento" : " orçamentos")
-                    + " e não pode ser excluído. Desative-o para que não apareça em novos orçamentos.");
+            // o catálogo de painéis é da empresa: a contagem inclui orçamentos de todos os usuários
+            throw new RegraNegocioException("O painel \"" + painel.getNome()
+                    + "\" já foi usado em orçamentos e não pode ser excluído."
+                    + " Desative-o para que não apareça em novos orçamentos.");
         }
         painelRepository.delete(painel);
     }

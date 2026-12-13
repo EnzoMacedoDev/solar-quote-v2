@@ -45,7 +45,16 @@ api.interceptors.request.use((config) => {
 
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
+    // pedidos de arquivo (PDF) recebem o erro como Blob: converte para ler a mensagem
+    const dados = error.response?.data;
+    if (dados instanceof Blob && dados.type.includes("json")) {
+      try {
+        error.response.data = JSON.parse(await dados.text());
+      } catch {
+        // mantém a mensagem genérica
+      }
+    }
     const erro = normalizarErro(error);
     const ehLogin = error.config?.url?.endsWith("/auth/login");
     if (erro.status === 401 && !ehLogin) {
