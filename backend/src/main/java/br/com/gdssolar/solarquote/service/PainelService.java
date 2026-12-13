@@ -7,6 +7,7 @@ import br.com.gdssolar.solarquote.entity.PainelSolar;
 import br.com.gdssolar.solarquote.exception.RecursoNaoEncontradoException;
 import br.com.gdssolar.solarquote.exception.RegraNegocioException;
 import br.com.gdssolar.solarquote.repository.PainelSolarRepository;
+import br.com.gdssolar.solarquote.repository.SistemaFotovoltaicoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,9 +18,11 @@ import java.util.Locale;
 public class PainelService {
 
     private final PainelSolarRepository painelRepository;
+    private final SistemaFotovoltaicoRepository sistemaRepository;
 
-    public PainelService(PainelSolarRepository painelRepository) {
+    public PainelService(PainelSolarRepository painelRepository, SistemaFotovoltaicoRepository sistemaRepository) {
         this.painelRepository = painelRepository;
+        this.sistemaRepository = sistemaRepository;
     }
 
     @Transactional(readOnly = true)
@@ -79,12 +82,19 @@ public class PainelService {
     }
 
     /**
-     * Exclui o painel. Na etapa de orçamentos, esta regra passa a bloquear
-     * a exclusão de painéis já usados, sugerindo desativar.
+     * Exclui o painel, desde que nunca tenha sido usado em um orçamento.
+     * Painéis usados devem ser desativados, para preservar o histórico.
      */
     @Transactional
     public void excluir(Long id) {
-        painelRepository.delete(encontrar(id));
+        PainelSolar painel = encontrar(id);
+        long usos = sistemaRepository.countByPainelId(id);
+        if (usos > 0) {
+            throw new RegraNegocioException("O painel \"" + painel.getNome() + "\" já foi usado em " + usos
+                    + (usos == 1 ? " orçamento" : " orçamentos")
+                    + " e não pode ser excluído. Desative-o para que não apareça em novos orçamentos.");
+        }
+        painelRepository.delete(painel);
     }
 
     private PainelSolar encontrar(Long id) {

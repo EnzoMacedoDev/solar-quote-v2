@@ -1,0 +1,67 @@
+// Validação e montagem do orçamento. Rodar: npm test
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { formularioVazio, montarPayload, novoItem, validarOrcamento } from "./orcamentoForm.js";
+
+const valido = () =>
+  formularioVazio({
+    clienteNome: "  Paulo Marcos  ",
+    localInstalacao: "Goiânia - GO",
+    painelId: "4",
+    quantidadePaineis: "3",
+    itens: [novoItem({ descricao: "Material elétrico", quantidade: "10", unidade: "kit" })],
+    valorEntrada: "1.700,00",
+    valorInstalacao: "1000",
+    valorTotal: "2.700",
+  });
+
+test("formulário completo não tem erros", () => {
+  assert.deepEqual(validarOrcamento(valido()), {});
+});
+
+test("campos obrigatórios", () => {
+  const erros = validarOrcamento(formularioVazio());
+  for (const campo of ["clienteNome", "localInstalacao", "painelId", "quantidadePaineis", "valorTotal"]) {
+    assert.ok(erros[campo], campo);
+  }
+  assert.equal(erros.valorEntrada, undefined, "entrada é opcional");
+  assert.equal(erros.valorInstalacao, undefined, "na instalação é opcional");
+});
+
+test("valores inválidos", () => {
+  const f = valido();
+  f.valorTotal = "-5";
+  f.valorEntrada = "abc";
+  f.quantidadePaineis = "0";
+  f.itens = [novoItem({ descricao: "", quantidade: "1,234" })];
+  const erros = validarOrcamento(f);
+  assert.ok(erros.valorTotal);
+  assert.ok(erros.valorEntrada);
+  assert.ok(erros.quantidadePaineis);
+  assert.ok(erros["itens[0].descricao"]);
+  assert.ok(erros["itens[0].quantidade"]);
+});
+
+test("payload converte números no formato brasileiro", () => {
+  const p = montarPayload(valido());
+  assert.equal(p.clienteNome, "Paulo Marcos");
+  assert.equal(p.painelId, 4);
+  assert.equal(p.quantidadePaineis, 3);
+  assert.equal(p.valorEntrada, 1700);
+  assert.equal(p.valorInstalacao, 1000);
+  assert.equal(p.valorTotal, 2700);
+  assert.deepEqual(p.itens, [{ descricao: "Material elétrico", quantidade: 10, unidade: "kit" }]);
+});
+
+test("entrada vazia vai como null", () => {
+  const f = valido();
+  f.valorEntrada = "";
+  assert.equal(montarPayload(f).valorEntrada, null);
+});
+
+test("quantidade de item aceita decimais", () => {
+  const f = valido();
+  f.itens = [novoItem({ descricao: "Cabo", quantidade: "2,5", unidade: "m" })];
+  assert.deepEqual(validarOrcamento(f), {});
+  assert.equal(montarPayload(f).itens[0].quantidade, 2.5);
+});

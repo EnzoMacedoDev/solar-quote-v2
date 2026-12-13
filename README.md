@@ -141,6 +141,11 @@ frontend/src/
 | POST | `/api/paineis` | sim | Cadastra `{ nome, fabricante, potenciaWp, preco }` |
 | PUT | `/api/paineis/{id}` | sim | Edita |
 | PATCH | `/api/paineis/{id}/situacao` | sim | Ativa/desativa `{ ativo: true|false }` |
-| DELETE | `/api/paineis/{id}` | sim | Exclui |
+| DELETE | `/api/paineis/{id}` | sim | Exclui (bloqueado se o painel já foi usado em orçamento) |
+| GET | `/api/clientes?busca=` | sim | Até 10 clientes para sugestão |
+| GET | `/api/orcamentos?busca=&status=&pagina=0&tamanho=20` | sim | Lista paginada (mais recentes primeiro) |
+| GET | `/api/orcamentos/contagem` | sim | Total e quantidade por status |
+| GET | `/api/orcamentos/{id}` | sim | Orçamento completo |
+| POST | `/api/orcamentos` | sim | Cria (status inicial: Em elaboração) |
 
 Rotas com login exigem o cabeçalho `Authorization: Bearer {token}`.

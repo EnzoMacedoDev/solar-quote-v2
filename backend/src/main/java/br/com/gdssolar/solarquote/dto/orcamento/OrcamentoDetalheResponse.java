@@ -1,0 +1,42 @@
+package br.com.gdssolar.solarquote.dto.orcamento;
+
+import br.com.gdssolar.solarquote.domain.enums.StatusOrcamento;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
+
+/** Orçamento completo (visualização, edição e PDF). */
+public record OrcamentoDetalheResponse(
+        Long id,
+        String codigo,
+        Long clienteId,
+        String clienteNome,
+        String localInstalacao,
+        StatusOrcamento status,
+        Sistema sistema,
+        List<Item> itens,
+        BigDecimal valorEntrada,
+        BigDecimal valorInstalacao,
+        BigDecimal valorTotal,
+        String criadoPorNome,
+        Instant criadoEm,
+        Instant atualizadoEm
+) {
+    /** Dados do painel como estavam na data do orçamento. */
+    public record Sistema(
+            Long painelId,
+            String painelNome,
+            String painelFabricante,
+            Integer painelPotenciaWp,
+            BigDecimal painelPreco,
+            Integer quantidadePaineis,
+            Long potenciaTotalWp,
+            BigDecimal potenciaKwp,
+            BigDecimal geracaoMensalKwh
+    ) {
+    }
+
+    public record Item(Long id, String descricao, BigDecimal quantidade, String unidade) {
+    }
+}

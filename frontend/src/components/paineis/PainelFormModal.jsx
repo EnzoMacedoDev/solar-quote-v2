@@ -5,7 +5,7 @@ import Input from "../ui/Input";
 import Modal from "../ui/Modal";
 import { useToast } from "../../hooks/useToast";
 import { atualizarPainel, criarPainel } from "../../services/painelService";
-import { decimalParaCampo, lerDecimal } from "../../utils/numeros";
+import { decimalParaCampo, lerDecimal, temNoMaximoCasas } from "../../utils/numeros";
 
 const VAZIO = { nome: "", fabricante: "", potenciaWp: "", preco: "" };
 
@@ -41,7 +41,7 @@ function validar(campos) {
   if (preco === null) erros.preco = "Informe o preço.";
   else if (Number.isNaN(preco)) erros.preco = "Preço inválido. Ex.: 532,58";
   else if (preco < 0) erros.preco = "O preço não pode ser negativo.";
-  else if (Math.round(preco * 100) !== Number((preco * 100).toFixed(4))) erros.preco = "Use no máximo 2 casas decimais.";
+  else if (!temNoMaximoCasas(preco, 2)) erros.preco = "Use no máximo 2 casas decimais.";
 
   return erros;
 }

@@ -1,0 +1,169 @@
+package br.com.gdssolar.solarquote.service;
+
+import br.com.gdssolar.solarquote.domain.calculo.Dimensionamento;
+import br.com.gdssolar.solarquote.domain.calculo.DimensionamentoCalculator;
+import br.com.gdssolar.solarquote.domain.enums.StatusOrcamento;
+import br.com.gdssolar.solarquote.dto.comum.PaginaResponse;
+import br.com.gdssolar.solarquote.dto.orcamento.ContagemOrcamentosResponse;
+import br.com.gdssolar.solarquote.dto.orcamento.ItemOrcamentoRequest;
+import br.com.gdssolar.solarquote.dto.orcamento.OrcamentoDetalheResponse;
+import br.com.gdssolar.solarquote.dto.orcamento.OrcamentoRequest;
+import br.com.gdssolar.solarquote.dto.orcamento.OrcamentoResumoResponse;
+import br.com.gdssolar.solarquote.entity.HistoricoStatusOrcamento;
+import br.com.gdssolar.solarquote.entity.ItemOrcamento;
+import br.com.gdssolar.solarquote.entity.Orcamento;
+import br.com.gdssolar.solarquote.entity.PainelSolar;
+import br.com.gdssolar.solarquote.entity.SistemaFotovoltaico;
+import br.com.gdssolar.solarquote.entity.Usuario;
+import br.com.gdssolar.solarquote.exception.RecursoNaoEncontradoException;
+import br.com.gdssolar.solarquote.exception.RegraNegocioException;
+import br.com.gdssolar.solarquote.mapper.OrcamentoMapper;
+import br.com.gdssolar.solarquote.repository.HistoricoStatusOrcamentoRepository;
+import br.com.gdssolar.solarquote.repository.OrcamentoRepository;
+import br.com.gdssolar.solarquote.repository.PainelSolarRepository;
+import br.com.gdssolar.solarquote.repository.UsuarioRepository;
+import br.com.gdssolar.solarquote.security.UsuarioAutenticado;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+@Service
+public class OrcamentoService {
+
+    private static final int TAMANHO_MAXIMO_PAGINA = 100;
+
+    private final OrcamentoRepository orcamentoRepository;
+    private final PainelSolarRepository painelRepository;
+    private final UsuarioRepository usuarioRepository;
+    private final HistoricoStatusOrcamentoRepository historicoRepository;
+    private final ClienteService clienteService;
+    private final CodigoOrcamentoService codigoService;
+
+    public OrcamentoService(OrcamentoRepository orcamentoRepository,
+                            PainelSolarRepository painelRepository,
+                            UsuarioRepository usuarioRepository,
+                            HistoricoStatusOrcamentoRepository historicoRepository,
+                            ClienteService clienteService,
+                            CodigoOrcamentoService codigoService) {
+        this.orcamentoRepository = orcamentoRepository;
+        this.painelRepository = painelRepository;
+        this.usuarioRepository = usuarioRepository;
+        this.historicoRepository = historicoRepository;
+        this.clienteService = clienteService;
+        this.codigoService = codigoService;
+    }
+
+    @Transactional(readOnly = true)
+    public PaginaResponse<OrcamentoResumoResponse> listar(String busca, StatusOrcamento status, int pagina, int tamanho) {
+        String padrao = "%" + (busca == null ? "" : busca.trim().toLowerCase(Locale.ROOT)) + "%";
+        Pageable paginacao = PageRequest.of(
+                Math.max(pagina, 0),
+                Math.clamp(tamanho, 1, TAMANHO_MAXIMO_PAGINA),
+                Sort.by(Sort.Direction.DESC, "criadoEm").and(Sort.by(Sort.Direction.DESC, "id")));
+
+        Page<Orcamento> resultado = status == null
+                ? orcamentoRepository.pesquisar(padrao, paginacao)
+                : orcamentoRepository.pesquisarPorStatus(padrao, status, paginacao);
+
+        return PaginaResponse.de(resultado, OrcamentoMapper::resumo);
+    }
+
+    @Transactional(readOnly = true)
+    public ContagemOrcamentosResponse contar() {
+        Map<StatusOrcamento, Long> porStatus = new EnumMap<>(StatusOrcamento.class);
+        for (StatusOrcamento status : StatusOrcamento.values()) {
+            porStatus.put(status, 0L);
+        }
+        for (Object[] linha : orcamentoRepository.contarPorStatus()) {
+            porStatus.put((StatusOrcamento) linha[0], (Long) linha[1]);
+        }
+        long total = porStatus.values().stream().mapToLong(Long::longValue).sum();
+        return new ContagemOrcamentosResponse(total, porStatus);
+    }
+
+    @Transactional(readOnly = true)
+    public OrcamentoDetalheResponse buscar(Long id) {
+        return OrcamentoMapper.detalhe(encontrar(id));
+    }
+
+    /**
+     * Cria o orçamento com status "Em elaboração":
+     * valida o painel, reaproveita ou cadastra o cliente, recalcula o dimensionamento,
+     * grava itens e registra o status inicial no histórico.
+     */
+    @Transactional
+    public OrcamentoDetalheResponse criar(OrcamentoRequest dados, UsuarioAutenticado autenticado) {
+        PainelSolar painel = encontrarPainel(dados.painelId());
+        if (!painel.isAtivo()) {
+            throw new RegraNegocioException("O painel \"" + painel.getNome()
+                    + "\" está inativo e não pode ser usado em novos orçamentos.");
+        }
+
+        Usuario usuario = usuarioRepository.getReferenceById(autenticado.id());
+
+        Orcamento orcamento = new Orcamento();
+        orcamento.setCodigo(codigoService.proximoCodigo());
+        orcamento.setStatus(StatusOrcamento.EM_ELABORACAO);
+        orcamento.setCriadoPor(usuario);
+        preencherDadosGerais(orcamento, dados);
+        orcamento.definirSistema(montarSistema(new SistemaFotovoltaico(), painel, dados.quantidadePaineis()));
+        orcamento.substituirItens(montarItens(dados.itensOuVazio()));
+
+        Orcamento salvo = orcamentoRepository.save(orcamento);
+        historicoRepository.save(new HistoricoStatusOrcamento(salvo, null, StatusOrcamento.EM_ELABORACAO, usuario));
+
+        return OrcamentoMapper.detalhe(salvo);
+    }
+
+    private void preencherDadosGerais(Orcamento orcamento, OrcamentoRequest dados) {
+        orcamento.setCliente(clienteService.obterOuCriar(dados.clienteNome()));
+        orcamento.setLocalInstalacao(dados.localInstalacao().trim());
+        orcamento.setValorEntrada(dados.valorEntrada());
+        orcamento.setValorInstalacao(dados.valorInstalacao());
+        orcamento.setValorTotal(dados.valorTotal());
+    }
+
+    /** Copia os dados atuais do painel e calcula com a regra oficial. */
+    private static SistemaFotovoltaico montarSistema(SistemaFotovoltaico sistema, PainelSolar painel, int quantidade) {
+        Dimensionamento calculo = DimensionamentoCalculator.calcular(quantidade, painel.getPotenciaWp());
+
+        sistema.setPainel(painel);
+        sistema.setPainelNome(painel.getNome());
+        sistema.setPainelFabricante(painel.getFabricante());
+        sistema.setPainelPotenciaWp(painel.getPotenciaWp());
+        sistema.setPainelPreco(painel.getPreco());
+        sistema.setQuantidadePaineis(quantidade);
+        sistema.setPotenciaTotalWp(calculo.potenciaTotalWp());
+        sistema.setPotenciaKwp(calculo.potenciaKwp());
+        sistema.setGeracaoMensalKwh(calculo.geracaoMensalKwh());
+        return sistema;
+    }
+
+    private static List<ItemOrcamento> montarItens(List<ItemOrcamentoRequest> itens) {
+        return itens.stream().map(dado -> {
+            ItemOrcamento item = new ItemOrcamento();
+            item.setDescricao(dado.descricao().trim());
+            item.setQuantidade(dado.quantidade());
+            item.setUnidade(dado.unidade() == null || dado.unidade().isBlank() ? null : dado.unidade().trim());
+            return item;
+        }).toList();
+    }
+
+    private Orcamento encontrar(Long id) {
+        return orcamentoRepository.buscarAtivo(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Orçamento não encontrado."));
+    }
+
+    private PainelSolar encontrarPainel(Long id) {
+        return painelRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Painel não encontrado."));
+    }
+}
