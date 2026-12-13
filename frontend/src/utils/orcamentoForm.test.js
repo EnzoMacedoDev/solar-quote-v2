@@ -1,7 +1,7 @@
 // Validação e montagem do orçamento. Rodar: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { formularioVazio, montarPayload, novoItem, validarOrcamento } from "./orcamentoForm.js";
+import { formularioDoOrcamento, formularioVazio, montarPayload, novoItem, validarOrcamento } from "./orcamentoForm.js";
 
 const valido = () =>
   formularioVazio({
@@ -64,4 +64,23 @@ test("quantidade de item aceita decimais", () => {
   f.itens = [novoItem({ descricao: "Cabo", quantidade: "2,5", unidade: "m" })];
   assert.deepEqual(validarOrcamento(f), {});
   assert.equal(montarPayload(f).itens[0].quantidade, 2.5);
+});
+
+test("edição: orçamento salvo volta para o formulário e gera o mesmo payload", () => {
+  const salvo = {
+    clienteNome: "Paulo", localInstalacao: "Goiânia - GO",
+    sistema: { painelId: 4, quantidadePaineis: 3 },
+    itens: [{ descricao: "Cabo", quantidade: 2.5, unidade: "m" }, { descricao: "Kit", quantidade: 10, unidade: null }],
+    valorEntrada: 1700, valorInstalacao: null, valorTotal: 2700.5,
+  };
+  const f = formularioDoOrcamento(salvo);
+  assert.equal(f.itens[0].quantidade, "2,5");
+  assert.equal(f.itens[1].quantidade, "10");
+  assert.equal(f.valorEntrada, "1700,00");
+  assert.equal(f.valorInstalacao, "");
+  assert.deepEqual(validarOrcamento(f), {});
+  const p = montarPayload(f);
+  assert.equal(p.valorTotal, 2700.5);
+  assert.equal(p.valorInstalacao, null);
+  assert.deepEqual(p.itens[1], { descricao: "Kit", quantidade: 10, unidade: null });
 });

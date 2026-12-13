@@ -1,6 +1,6 @@
 import { useMemo } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { Calculator, RefreshCw, SolarPanel, TriangleAlert } from "lucide-react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Calculator, FilePlus2, RefreshCw, SolarPanel, TriangleAlert } from "lucide-react";
 import QuantidadeInput from "../../components/calculadora/QuantidadeInput";
 import ResultadoDimensionamento from "../../components/calculadora/ResultadoDimensionamento";
 import Button from "../../components/ui/Button";
@@ -28,6 +28,7 @@ function Dado({ rotulo, valor }) {
  */
 export default function CalculadoraPage() {
   const { paineis, carregando, erro, recarregar } = usePaineisAtivos();
+  const navigate = useNavigate();
   const [parametros, setParametros] = useSearchParams();
   const painelId = parametros.get("painel") ?? "";
   const quantidade = parametros.get("quantidade") ?? "";
@@ -126,7 +127,28 @@ export default function CalculadoraPage() {
           </div>
         </Card>
 
-        <ResultadoDimensionamento resultado={resultado} quantidade={Number(quantidade)} potenciaPainelWp={painel?.potenciaWp} />
+        <ResultadoDimensionamento
+          resultado={resultado}
+          quantidade={Number(quantidade)}
+          potenciaPainelWp={painel?.potenciaWp}
+          acoes={
+            resultado && (
+              <Button
+                variant="primary"
+                size="lg"
+                icon={FilePlus2}
+                fullWidth
+                onClick={() =>
+                  navigate("/orcamentos", {
+                    state: { novoOrcamento: { painelId: String(painel.id), quantidadePaineis: String(quantidade) } },
+                  })
+                }
+              >
+                Criar orçamento com este dimensionamento
+              </Button>
+            )
+          }
+        />
       </div>
     </>
   );

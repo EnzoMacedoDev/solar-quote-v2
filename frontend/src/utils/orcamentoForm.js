@@ -1,5 +1,5 @@
 import { validarQuantidade } from "./dimensionamento.js";
-import { lerDecimal, temNoMaximoCasas } from "./numeros.js";
+import { decimalParaCampo, lerDecimal, temNoMaximoCasas } from "./numeros.js";
 
 let proximaChave = 1;
 
@@ -20,6 +20,27 @@ export function formularioVazio(inicial = {}) {
     valorTotal: "",
     ...inicial,
   };
+}
+
+/** Número para campo editável sem casas desnecessárias: 10 → "10", 2.5 → "2,5". */
+function quantidadeParaCampo(valor) {
+  return String(Number(valor)).replace(".", ",");
+}
+
+/** Preenche o formulário com um orçamento existente (edição). */
+export function formularioDoOrcamento(orcamento) {
+  return formularioVazio({
+    clienteNome: orcamento.clienteNome,
+    localInstalacao: orcamento.localInstalacao,
+    painelId: String(orcamento.sistema.painelId),
+    quantidadePaineis: String(orcamento.sistema.quantidadePaineis),
+    itens: orcamento.itens.map((item) =>
+      novoItem({ descricao: item.descricao, quantidade: quantidadeParaCampo(item.quantidade), unidade: item.unidade ?? "" })
+    ),
+    valorEntrada: decimalParaCampo(orcamento.valorEntrada),
+    valorInstalacao: decimalParaCampo(orcamento.valorInstalacao),
+    valorTotal: decimalParaCampo(orcamento.valorTotal),
+  });
 }
 
 function validarValor(texto, { obrigatorio, nome }) {

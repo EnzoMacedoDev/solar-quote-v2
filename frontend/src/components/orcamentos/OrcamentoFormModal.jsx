@@ -13,10 +13,10 @@ import ResumoOrcamento from "./ResumoOrcamento";
 import SecaoFormulario from "./SecaoFormulario";
 import { usePaineisAtivos } from "../../hooks/usePaineisAtivos";
 import { useToast } from "../../hooks/useToast";
-import { criarOrcamento } from "../../services/orcamentoService";
+import { atualizarOrcamento, criarOrcamento } from "../../services/orcamentoService";
 import { calcularDimensionamento } from "../../utils/dimensionamento";
-import { formatarKwh, formatarKwp, formatarWp } from "../../utils/formatadores";
-import { formularioVazio, montarPayload, validarOrcamento } from "../../utils/orcamentoForm";
+import { formatarData, formatarKwh, formatarKwp, formatarWp } from "../../utils/formatadores";
+import { formularioDoOrcamento, formularioVazio, montarPayload, validarOrcamento } from "../../utils/orcamentoForm";
 
 function Medida({ rotulo, valor }) {
   return (
@@ -27,24 +27,45 @@ function Medida({ rotulo, valor }) {
   );
 }
 
+/** Painel do orçamento como estava na data em que foi criado (edição). */
+function painelDaEpoca(orcamento) {
+  if (!orcamento) return null;
+  const s = orcamento.sistema;
+  return { id: s.painelId, nome: s.painelNome, fabricante: s.painelFabricante, potenciaWp: s.painelPotenciaWp, daEpoca: true };
+}
+
 /**
- * Formulário de novo orçamento (modal grande com resumo ao lado).
- * inicial: valores para preencher (ex.: { painelId, quantidadePaineis } vindos da calculadora)
+ * Formulário de orçamento (modal grande com resumo ao lado).
+ * - orcamento: orçamento completo para editar (sem ele, cria um novo)
+ * - inicial: valores para preencher um novo (ex.: { painelId, quantidadePaineis } vindos da calculadora)
  */
-function FormularioOrcamento({ inicial, onClose, onSalvo }) {
+function FormularioOrcamento({ orcamento, inicial, onClose, onSalvo }) {
   const toast = useToast();
+  const editando = Boolean(orcamento);
   const { paineis, carregando: carregandoPaineis, erro: erroPaineis } = usePaineisAtivos();
-  const [form, setForm] = useState(() => formularioVazio(inicial));
+  const [form, setForm] = useState(() => (editando ? formularioDoOrcamento(orcamento) : formularioVazio(inicial)));
   const [erros, setErros] = useState({});
   const [erroGeral, setErroGeral] = useState("");
   const [salvando, setSalvando] = useState(false);
 
-  const painel = paineis.find((p) => String(p.id) === String(form.painelId)) ?? null;
+  // Mantendo o painel original, valem os dados da época (mesmo que o cadastro tenha mudado).
+  const original = painelDaEpoca(orcamento);
+  const painel =
+    original && String(form.painelId) === String(original.id)
+      ? original
+      : paineis.find((p) => String(p.id) === String(form.painelId)) ?? null;
   const dimensionamento = useMemo(
     () => (painel ? calcularDimensionamento(form.quantidadePaineis, painel.potenciaWp) : null),
     [painel, form.quantidadePaineis]
   );
-  const opcoesPaineis = useMemo(() => paineis.map((p) => ({ value: String(p.id), label: p.nome })), [paineis]);
+  const opcoesPaineis = useMemo(() => {
+    const opcoes = paineis.map((p) => ({ value: String(p.id), label: p.nome }));
+    if (original && !paineis.some((p) => p.id === original.id)) {
+      opcoes.unshift({ value: String(original.id), label: `${original.nome} (inativo, dados da época)` });
+    }
+    return opcoes;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paineis, original?.id]);
 
   const alterar = (campo, valor) => {
     setForm((atual) => ({ ...atual, [campo]: valor }));
@@ -68,8 +89,9 @@ function FormularioOrcamento({ inicial, onClose, onSalvo }) {
 
     setSalvando(true);
     try {
-      const salvo = await criarOrcamento(montarPayload(form));
-      toast.success(`${salvo.codigo} · ${salvo.clienteNome}`, "Orçamento criado");
+      const payload = montarPayload(form);
+      const salvo = editando ? await atualizarOrcamento(orcamento.id, payload) : await criarOrcamento(payload);
+      toast.success(`${salvo.codigo} · ${salvo.clienteNome}`, editando ? "Orçamento atualizado" : "Orçamento criado");
       onSalvo(salvo);
     } catch (erro) {
       if (erro.campos?.length) setErros(Object.fromEntries(erro.campos.map((c) => [c.campo, c.mensagem])));
@@ -83,7 +105,7 @@ function FormularioOrcamento({ inicial, onClose, onSalvo }) {
     camposPainel = <div className="flex items-center gap-2 text-sm text-slate-500"><Spinner className="size-4" /> Carregando painéis…</div>;
   } else if (erroPaineis) {
     camposPainel = <p className="text-sm text-red-600">Não foi possível carregar os painéis: {erroPaineis}</p>;
-  } else if (paineis.length === 0) {
+  } else if (opcoesPaineis.length === 0) {
     camposPainel = (
       <p className="text-sm text-slate-600">
         Nenhum painel ativo. <Link to="/paineis" className="font-medium text-brand-700 underline">Cadastre ou ative um painel</Link> para criar orçamentos.
@@ -100,7 +122,11 @@ function FormularioOrcamento({ inicial, onClose, onSalvo }) {
           value={painel ? String(form.painelId) : ""}
           onChange={(e) => alterar("painelId", e.target.value)}
           error={erros.painelId}
-          hint={painel ? `${painel.fabricante} · ${formatarWp(painel.potenciaWp)}` : undefined}
+          hint={
+            painel
+              ? `${painel.fabricante} · ${formatarWp(painel.potenciaWp)}${painel.daEpoca ? " · dados da data do orçamento" : ""}`
+              : undefined
+          }
         />
         <QuantidadeInput
           label="Quantidade de painéis"
@@ -121,12 +147,14 @@ function FormularioOrcamento({ inicial, onClose, onSalvo }) {
       size="full"
       padded={false}
       icon={FileText}
-      title="Novo orçamento"
-      description="Preencha os dados para criar uma nova proposta."
+      title={editando ? `Editar orçamento ${orcamento.codigo}` : "Novo orçamento"}
+      description={editando ? `Criado em ${formatarData(orcamento.criadoEm)} por ${orcamento.criadoPorNome}.` : "Preencha os dados para criar uma nova proposta."}
       footer={
         <>
           <Button onClick={onClose} disabled={salvando}>Cancelar</Button>
-          <Button type="submit" form="form-orcamento" variant="primary" loading={salvando}>Gerar orçamento</Button>
+          <Button type="submit" form="form-orcamento" variant="primary" loading={salvando}>
+            {editando ? "Salvar alterações" : "Gerar orçamento"}
+          </Button>
         </>
       }
     >

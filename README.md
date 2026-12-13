@@ -147,5 +147,9 @@ frontend/src/
 | GET | `/api/orcamentos/contagem` | sim | Total e quantidade por status |
 | GET | `/api/orcamentos/{id}` | sim | Orçamento completo |
 | POST | `/api/orcamentos` | sim | Cria (status inicial: Em elaboração) |
+| PUT | `/api/orcamentos/{id}` | sim | Edita (mantém os dados do painel da época se o painel não mudar) |
+| PATCH | `/api/orcamentos/{id}/status` | sim | Muda o status `{ status }` e registra no histórico |
+| GET | `/api/orcamentos/{id}/historico` | sim | Histórico de status |
+| DELETE | `/api/orcamentos/{id}` | sim | Exclusão lógica (some das listas, continua no banco) |
 
 Rotas com login exigem o cabeçalho `Authorization: Bearer {token}`.

@@ -23,3 +23,23 @@ export async function criarOrcamento(dados) {
   const { data } = await api.post("/orcamentos", dados);
   return data;
 }
+
+export async function atualizarOrcamento(id, dados) {
+  const { data } = await api.put(`/orcamentos/${id}`, dados);
+  return data;
+}
+
+export async function alterarStatusOrcamento(id, status) {
+  const { data } = await api.patch(`/orcamentos/${id}/status`, { status });
+  return data;
+}
+
+export async function buscarHistoricoOrcamento(id) {
+  const { data } = await api.get(`/orcamentos/${id}/historico`);
+  return data;
+}
+
+/** Exclusão lógica: some da lista, mas fica guardado no banco. */
+export async function excluirOrcamento(id) {
+  await api.delete(`/orcamentos/${id}`);
+}

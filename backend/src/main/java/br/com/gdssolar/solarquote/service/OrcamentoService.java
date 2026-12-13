@@ -5,6 +5,7 @@ import br.com.gdssolar.solarquote.domain.calculo.DimensionamentoCalculator;
 import br.com.gdssolar.solarquote.domain.enums.StatusOrcamento;
 import br.com.gdssolar.solarquote.dto.comum.PaginaResponse;
 import br.com.gdssolar.solarquote.dto.orcamento.ContagemOrcamentosResponse;
+import br.com.gdssolar.solarquote.dto.orcamento.HistoricoStatusResponse;
 import br.com.gdssolar.solarquote.dto.orcamento.ItemOrcamentoRequest;
 import br.com.gdssolar.solarquote.dto.orcamento.OrcamentoDetalheResponse;
 import br.com.gdssolar.solarquote.dto.orcamento.OrcamentoRequest;
@@ -30,6 +31,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
@@ -121,6 +123,69 @@ public class OrcamentoService {
         historicoRepository.save(new HistoricoStatusOrcamento(salvo, null, StatusOrcamento.EM_ELABORACAO, usuario));
 
         return OrcamentoMapper.detalhe(salvo);
+    }
+
+    /**
+     * Atualiza os dados do orçamento (o status muda só por alterarStatus).
+     * Se o painel continuar o mesmo, os dados do painel da época são mantidos e o
+     * dimensionamento é refeito com a potência da época. Se o painel mudar,
+     * o novo precisa estar ativo e seus dados atuais são copiados.
+     */
+    @Transactional
+    public OrcamentoDetalheResponse atualizar(Long id, OrcamentoRequest dados) {
+        Orcamento orcamento = encontrar(id);
+        SistemaFotovoltaico sistema = orcamento.getSistema();
+
+        if (sistema.getPainel().getId().equals(dados.painelId())) {
+            Dimensionamento calculo = DimensionamentoCalculator.calcular(
+                    dados.quantidadePaineis(), sistema.getPainelPotenciaWp());
+            sistema.setQuantidadePaineis(dados.quantidadePaineis());
+            sistema.setPotenciaTotalWp(calculo.potenciaTotalWp());
+            sistema.setPotenciaKwp(calculo.potenciaKwp());
+            sistema.setGeracaoMensalKwh(calculo.geracaoMensalKwh());
+        } else {
+            PainelSolar novoPainel = encontrarPainel(dados.painelId());
+            if (!novoPainel.isAtivo()) {
+                throw new RegraNegocioException("O painel \"" + novoPainel.getNome()
+                        + "\" está inativo e não pode ser escolhido.");
+            }
+            montarSistema(sistema, novoPainel, dados.quantidadePaineis());
+        }
+
+        preencherDadosGerais(orcamento, dados);
+        orcamento.substituirItens(montarItens(dados.itensOuVazio()));
+        orcamento.setAtualizadoEm(Instant.now());
+
+        return OrcamentoMapper.detalhe(orcamentoRepository.saveAndFlush(orcamento));
+    }
+
+    /** Muda o status e registra no histórico. Escolher o status atual não faz nada. */
+    @Transactional
+    public OrcamentoDetalheResponse alterarStatus(Long id, StatusOrcamento novoStatus, UsuarioAutenticado autenticado) {
+        Orcamento orcamento = encontrar(id);
+        StatusOrcamento anterior = orcamento.getStatus();
+
+        if (anterior != novoStatus) {
+            orcamento.setStatus(novoStatus);
+            orcamento.setAtualizadoEm(Instant.now());
+            Usuario usuario = usuarioRepository.getReferenceById(autenticado.id());
+            historicoRepository.save(new HistoricoStatusOrcamento(orcamento, anterior, novoStatus, usuario));
+        }
+
+        return OrcamentoMapper.detalhe(orcamento);
+    }
+
+    /** Exclusão lógica: some das listas e indicadores, mas continua no banco. */
+    @Transactional
+    public void excluir(Long id) {
+        Orcamento orcamento = encontrar(id);
+        orcamento.setExcluidoEm(Instant.now());
+    }
+
+    @Transactional(readOnly = true)
+    public List<HistoricoStatusResponse> historico(Long id) {
+        encontrar(id);
+        return historicoRepository.listarPorOrcamento(id).stream().map(HistoricoStatusResponse::de).toList();
     }
 
     private void preencherDadosGerais(Orcamento orcamento, OrcamentoRequest dados) {
