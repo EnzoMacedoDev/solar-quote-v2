@@ -8,17 +8,20 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 /**
- * Lê o token do cabeçalho "Authorization: Bearer ..." e, se for válido
- * e o usuário ainda estiver ativo, marca a requisição como autenticada.
- * O token nunca é escrito no log.
+ * Lê o token do cabeçalho "Authorization: Bearer ..." e marca a requisição como autenticada se:
+ * o token for válido, o usuário estiver ativo e a senha não tiver sido trocada depois da emissão.
+ * Administradores recebem o papel ROLE_ADMIN. O token nunca é escrito no log.
  */
 public class JwtAuthFilter extends OncePerRequestFilter {
 
@@ -41,18 +44,26 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         if (cabecalho != null && cabecalho.startsWith(PREFIXO)) {
             String token = cabecalho.substring(PREFIXO.length());
 
-            jwtService.extrairUsuarioId(token)
-                    .flatMap(usuarioRepository::findById)
+            jwtService.validar(token).ifPresent(dados -> usuarioRepository.findById(dados.usuarioId())
                     .filter(Usuario::isAtivo)
-                    .ifPresent(this::autenticar);
+                    .filter(usuario -> emitidoDepoisDaUltimaTrocaDeSenha(dados.emitidoEm(), usuario))
+                    .ifPresent(this::autenticar));
         }
 
         filterChain.doFilter(request, response);
     }
 
+    private static boolean emitidoDepoisDaUltimaTrocaDeSenha(Instant emitidoEm, Usuario usuario) {
+        Instant troca = usuario.getSenhaAlteradaEm();
+        return troca == null || !emitidoEm.isBefore(troca.truncatedTo(ChronoUnit.SECONDS));
+    }
+
     private void autenticar(Usuario usuario) {
+        var papeis = usuario.isAdministrador()
+                ? List.of(new SimpleGrantedAuthority("ROLE_ADMIN"))
+                : List.<SimpleGrantedAuthority>of();
         var autenticacao = UsernamePasswordAuthenticationToken.authenticated(
-                UsuarioAutenticado.de(usuario), null, List.of());
+                UsuarioAutenticado.de(usuario), null, papeis);
 
         SecurityContext contexto = SecurityContextHolder.createEmptyContext();
         contexto.setAuthentication(autenticacao);

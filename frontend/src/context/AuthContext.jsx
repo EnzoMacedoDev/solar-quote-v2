@@ -79,9 +79,16 @@ export function AuthProvider({ children }) {
     return sessao.usuario;
   }, []);
 
+  /** Troca a sessão atual por uma nova (ex.: depois de alterar a senha). */
+  const atualizarSessao = useCallback((sessao) => {
+    salvarSessao(sessao);
+    setUsuario(sessao.usuario);
+    setExpiraEm(sessao.expiraEm);
+  }, []);
+
   const valor = useMemo(
-    () => ({ usuario, autenticado: Boolean(usuario), verificando, login, sair }),
-    [usuario, verificando, login, sair]
+    () => ({ usuario, autenticado: Boolean(usuario), verificando, login, sair, atualizarSessao }),
+    [usuario, verificando, login, sair, atualizarSessao]
   );
 
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>;

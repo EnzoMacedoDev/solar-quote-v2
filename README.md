@@ -141,6 +141,16 @@ frontend/src/
 - **Painéis solares são um catálogo único** da empresa, compartilhado por todos.
 - **A numeração dos orçamentos é única** da empresa (ORC-2026-0001, 0002...), por isso cada usuário vê números salteados.
 
+## Usuários e administradores
+
+- O primeiro usuário (criado pelo `.env`) é **administrador**.
+- Administradores veem o menu **Administração → Usuários**: cadastrar, editar, desativar e redefinir senha.
+  Administrador **não** vê orçamentos de outras pessoas.
+- Todos podem trocar a própria senha pelo ícone de chave no rodapé do menu.
+- Ao trocar ou redefinir uma senha, as sessões abertas com a senha antiga são encerradas.
+- Proteções: ninguém desativa a si mesmo nem remove o próprio perfil de administrador,
+  e o sistema sempre mantém pelo menos um administrador ativo.
+
 ## API
 
 | Método | Endereço | Login? | Descrição |
@@ -148,6 +158,12 @@ frontend/src/
 | GET | `/api/health` | não | Situação da API e do banco |
 | POST | `/api/auth/login` | não | Recebe `{ email, senha }`, devolve o token |
 | GET | `/api/auth/me` | sim | Dados do usuário logado |
+| PATCH | `/api/auth/senha` | sim | Troca a própria senha `{ senhaAtual, novaSenha }` e devolve um novo token |
+| GET | `/api/usuarios` | admin | Lista usuários |
+| POST | `/api/usuarios` | admin | Cadastra `{ nome, email, senha, administrador }` |
+| PUT | `/api/usuarios/{id}` | admin | Edita `{ nome, email, administrador }` |
+| PATCH | `/api/usuarios/{id}/situacao` | admin | Ativa/desativa `{ ativo }` |
+| PATCH | `/api/usuarios/{id}/senha` | admin | Redefine a senha `{ novaSenha }` |
 | GET | `/api/paineis?busca=&situacao=TODOS` | sim | Lista painéis (situacao: TODOS, ATIVOS, INATIVOS) |
 | GET | `/api/paineis/ativos` | sim | Só os ativos (calculadora e orçamentos) |
 | GET | `/api/paineis/{id}` | sim | Um painel |

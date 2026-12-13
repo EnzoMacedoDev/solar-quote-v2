@@ -53,9 +53,10 @@ public class UsuarioInicialConfig implements ApplicationRunner {
         usuario.setNome(vazio(admin.nome()) ? "Administrador" : admin.nome().trim());
         usuario.setEmail(admin.email().trim().toLowerCase());
         usuario.setSenhaHash(passwordEncoder.encode(admin.senha()));
+        usuario.setAdministrador(true);
         usuarioRepository.save(usuario);
 
-        log.info("Primeiro usuário criado: {}", usuario.getEmail());
+        log.info("Primeiro usuário (administrador) criado: {}", usuario.getEmail());
     }
 
     private static boolean vazio(String valor) {

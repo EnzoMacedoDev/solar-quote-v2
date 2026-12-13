@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { Component, X } from "lucide-react";
+import { Component, Users, X } from "lucide-react";
 import { podeVerComponentes } from "../../config/acesso";
 import { useAuth } from "../../hooks/useAuth";
 import { ITENS_NAVEGACAO } from "../../routes/navegacao";
@@ -75,6 +75,13 @@ export default function Sidebar({ aberta, onFechar }) {
           {ITENS_NAVEGACAO.map((item) => (
             <ItemMenu key={item.to} {...item} />
           ))}
+
+          {usuario?.administrador && (
+            <div className="pt-6">
+              <p className="px-3 pb-2 text-xs font-medium tracking-wider text-brand-400 uppercase">Administração</p>
+              <ItemMenu to="/usuarios" label="Usuários" icon={Users} />
+            </div>
+          )}
 
           {podeVerComponentes(usuario) && (
             <div className="pt-6">

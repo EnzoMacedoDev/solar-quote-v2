@@ -7,7 +7,9 @@ import LoginPage from "../pages/Login/LoginPage";
 import NaoEncontradaPage from "../pages/NaoEncontrada/NaoEncontradaPage";
 import OrcamentosPage from "../pages/Orcamentos/OrcamentosPage";
 import PaineisPage from "../pages/Paineis/PaineisPage";
+import UsuariosPage from "../pages/Usuarios/UsuariosPage";
 import RotaProtegida from "./RotaProtegida";
+import SomenteAdministrador from "./SomenteAdministrador";
 import SomenteDesenvolvedor from "./SomenteDesenvolvedor";
 
 const rotasDesenvolvimento = import.meta.env.DEV
@@ -27,6 +29,7 @@ export const router = createBrowserRouter([
       { path: "calculadora", element: <CalculadoraPage /> },
       { path: "orcamentos", element: <OrcamentosPage /> },
       { path: "paineis", element: <PaineisPage /> },
+      { path: "usuarios", element: <SomenteAdministrador><UsuariosPage /></SomenteAdministrador> },
       ...rotasDesenvolvimento,
       { path: "*", element: <NaoEncontradaPage /> },
     ],

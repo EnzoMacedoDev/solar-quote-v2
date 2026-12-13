@@ -21,6 +21,7 @@ import org.springframework.web.cors.CorsConfigurationSource;
 /**
  * Regras de acesso da API:
  * - livres: login, verificação de saúde e pré-requisições do navegador (OPTIONS)
+ * - gestão de usuários: só administradores
  * - todo o resto exige o token de login
  */
 @Configuration
@@ -45,6 +46,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/health").permitAll()
                         .requestMatchers("/error").permitAll()
+                        .requestMatchers("/api/usuarios", "/api/usuarios/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .exceptionHandling(erros -> erros
                         .authenticationEntryPoint((requisicao, resposta, excecao) -> RespostaErroJson.escrever(

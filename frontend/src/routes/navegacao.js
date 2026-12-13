@@ -9,7 +9,10 @@ export const ITENS_NAVEGACAO = [
 ];
 
 /** Páginas que não aparecem no menu principal, mas têm título no header. */
-const OUTRAS_PAGINAS = [{ to: "/componentes", label: "Componentes" }];
+const OUTRAS_PAGINAS = [
+  { to: "/usuarios", label: "Usuários" },
+  { to: "/componentes", label: "Componentes" },
+];
 
 /** Nome da seção atual a partir da URL (usado no header). */
 export function tituloDaRota(pathname) {
