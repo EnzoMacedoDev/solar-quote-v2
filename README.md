@@ -23,7 +23,10 @@ As tabelas **não** são criadas à mão: o Flyway cria tudo quando o backend so
 
 ## 2. Rodar o backend
 
-1. Copie `backend/.env.example` para `backend/.env` e preencha `DB_PASSWORD` com a senha do passo anterior.
+1. Copie `backend/.env.example` para `backend/.env` e preencha:
+   - `DB_PASSWORD`: a senha do passo anterior
+   - `JWT_SECRET`: uma chave aleatória. No Git Bash, gere com `openssl rand -base64 48` e cole o resultado
+   - `ADMIN_NOME`, `ADMIN_EMAIL`, `ADMIN_SENHA`: o primeiro usuário do sistema (senha com 8+ caracteres). Ele é criado automaticamente na primeira vez que o backend sobe com o banco vazio.
 2. No IntelliJ: **File → Open** → selecione a pasta `backend` → abra como projeto Maven.
 3. Confira em **File → Project Structure → SDK** se o JDK 25 está selecionado.
 4. Rode a classe `SolarQuoteApplication`.
@@ -32,6 +35,8 @@ As tabelas **não** são criadas à mão: o Flyway cria tudo quando o backend so
 ```json
 { "api": "ONLINE", "banco": "CONECTADO", "versaoBanco": "...", "verificadoEm": "..." }
 ```
+
+No console deve aparecer `Primeiro usuário criado: seu@email` (só na primeira vez).
 
 Pelo terminal (sem IntelliJ): `cd backend` e `./mvnw spring-boot:run` (Windows: `mvnw.cmd spring-boot:run`).
 
@@ -57,7 +62,11 @@ Em desenvolvimento o Vite repassa as chamadas `/api` para `localhost:8080`, ent�
 | `Connection to localhost:5432 refused` | O serviço do PostgreSQL não está rodando |
 | `Could not resolve placeholder 'DB_URL'` | O arquivo `backend/.env` não existe ou está em outra pasta |
 | `Port 8080 was already in use` | Outro programa usa a porta. Feche-o ou defina `PORT=8081` no `.env` |
-| Tela mostra "API" em vermelho | Backend parado ou rodando em outra porta |
+| Indicador "Servidor offline" no topo | Backend parado ou rodando em outra porta |
+| `JWT_SECRET não configurado ou com menos de 32 caracteres` | Falta a chave no `backend/.env` |
+| `Could not resolve placeholder 'JWT_SECRET'` | Idem: a variável não existe no `.env` |
+| `Nenhum usuário cadastrado. Defina ADMIN_EMAIL e ADMIN_SENHA` | Preencha as duas no `.env` e reinicie o backend |
+| Login responde "E-mail ou senha inválidos" | Confira os dados; o usuário é criado só uma vez, mudar o `.env` depois não altera a senha |
 
 ## Variáveis de ambiente
 
@@ -68,6 +77,11 @@ Em desenvolvimento o Vite repassa as chamadas `/api` para `localhost:8080`, ent�
 | `DB_URL` | sim | `jdbc:postgresql://localhost:5432/solarquote` |
 | `DB_USERNAME` | sim | `solarquote` |
 | `DB_PASSWORD` | sim | — |
+| `JWT_SECRET` | sim | resultado de `openssl rand -base64 48` |
+| `ADMIN_NOME` | primeira vez | `Enzo Macedo` |
+| `ADMIN_EMAIL` | primeira vez | `enzo@gdssolar.com.br` |
+| `ADMIN_SENHA` | primeira vez | mínimo 8 caracteres |
+| `JWT_EXPIRACAO` | não | `8h` (duração da sessão) |
 | `CORS_ALLOWED_ORIGINS` | não | `http://localhost:5173` |
 | `PORT` | não | `8080` |
 
@@ -82,9 +96,12 @@ Em desenvolvimento o Vite repassa as chamadas `/api` para `localhost:8080`, ent�
 
 ```
 backend/src/main/java/br/com/gdssolar/solarquote/
-  config/       CORS e demais configurações
+  config/       CORS e criação do primeiro usuário
   controller/   endpoints REST
   service/      regras de negócio
+  entity/       tabelas do banco (JPA)
+  repository/   consultas ao banco
+  security/     login, token JWT e regras de acesso
   dto/          objetos de entrada e saída da API
   exception/    exceções e tratamento global de erros
 backend/src/main/resources/db/migration/   migrations do Flyway (V1__..., V2__...)
@@ -97,6 +114,23 @@ frontend/src/
   routes/              rotas e itens do menu
   services/            chamadas à API (Axios)
   hooks/               lógica reutilizável (useToast, useApiStatus)
-  context/             estado global (notificações)
+  context/             estado global (login e notificações)
   utils/               formatadores, arredondamento, status dos orçamentos
 ```
+
+## API
+
+| Método | Endereço | Login? | Descrição |
+|---|---|---|---|
+| GET | `/api/health` | não | Situação da API e do banco |
+| POST | `/api/auth/login` | não | Recebe `{ email, senha }`, devolve o token |
+| GET | `/api/auth/me` | sim | Dados do usuário logado |
+| GET | `/api/paineis?busca=&situacao=TODOS` | sim | Lista painéis (situacao: TODOS, ATIVOS, INATIVOS) |
+| GET | `/api/paineis/ativos` | sim | Só os ativos (calculadora e orçamentos) |
+| GET | `/api/paineis/{id}` | sim | Um painel |
+| POST | `/api/paineis` | sim | Cadastra `{ nome, fabricante, potenciaWp, preco }` |
+| PUT | `/api/paineis/{id}` | sim | Edita |
+| PATCH | `/api/paineis/{id}/situacao` | sim | Ativa/desativa `{ ativo: true|false }` |
+| DELETE | `/api/paineis/{id}` | sim | Exclui |
+
+Rotas com login exigem o cabeçalho `Authorization: Bearer {token}`.

@@ -26,7 +26,7 @@ export default function ComponentesPage() {
   const [modalAberto, setModalAberto] = useState(false);
   const [confirmacaoAberta, setConfirmacaoAberta] = useState(false);
 
-  const simularExclusao = () => new Promise((resolve) => setTimeout(resolve, 1200)).then(() => toast.success("Item excluído"));
+  const simularExclusao = () => new Promise((resolve) => setTimeout(resolve, 1200)).then(() => toast.success("Orçamento de Maria Oliveira", "Orçamento excluído"));
 
   return (
     <div className="space-y-6">
@@ -146,7 +146,7 @@ export default function ComponentesPage() {
         <div className="flex flex-wrap gap-3 p-5">
           <Button onClick={() => setModalAberto(true)}>Abrir modal grande</Button>
           <Button variant="danger-ghost" onClick={() => setConfirmacaoAberta(true)}>Abrir confirmação</Button>
-          <Button onClick={() => toast.success("Orçamento salvo")}>Toast de sucesso</Button>
+          <Button onClick={() => toast.success("Maria Oliveira", "Orçamento salvo")}>Toast de sucesso</Button>
           <Button onClick={() => toast.error("Verifique a conexão e tente novamente.", "Não foi possível salvar")}>
             Toast de erro
           </Button>

@@ -36,6 +36,16 @@ server:
 solarquote:
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+  jwt:
+    # chave secreta para assinar os tokens (mínimo 32 caracteres)
+    secret: ${JWT_SECRET}
+    # duração da sessão (ex.: 8h, 30m)
+    expiracao: ${JWT_EXPIRACAO:8h}
+  admin:
+    # usado só quando o banco ainda não tem nenhum usuário
+    nome: ${ADMIN_NOME:Administrador}
+    email: ${ADMIN_EMAIL:}
+    senha: ${ADMIN_SENHA:}
 
 logging:
   level:

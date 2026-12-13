@@ -4,6 +4,7 @@ import br.com.gdssolar.solarquote.dto.erro.ApiErroResponse;
 import br.com.gdssolar.solarquote.dto.erro.ApiErroResponse.CampoInvalido;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -58,9 +59,22 @@ public class GlobalExceptionHandler {
         return responder(HttpStatus.METHOD_NOT_ALLOWED, "Método HTTP não suportado neste endereço.");
     }
 
+    @ExceptionHandler(CredenciaisInvalidasException.class)
+    public ResponseEntity<ApiErroResponse> credenciaisInvalidas(CredenciaisInvalidasException e) {
+        return responder(HttpStatus.UNAUTHORIZED, e.getMessage());
+    }
+
     @ExceptionHandler(RegraNegocioException.class)
     public ResponseEntity<ApiErroResponse> regraNegocio(RegraNegocioException e) {
         return responder(HttpStatus.valueOf(422), e.getMessage());
+    }
+
+    /** Violação de regra do banco (ex.: nome duplicado criado ao mesmo tempo por duas pessoas). */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiErroResponse> integridade(DataIntegrityViolationException e) {
+        log.warn("Violação de integridade no banco: {}", e.getMostSpecificCause().getMessage());
+        return responder(HttpStatus.CONFLICT,
+                "Não foi possível salvar: os dados conflitam com um registro existente.");
     }
 
     @ExceptionHandler(Exception.class)
