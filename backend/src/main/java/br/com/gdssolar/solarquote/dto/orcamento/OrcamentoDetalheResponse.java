@@ -19,6 +19,8 @@ public record OrcamentoDetalheResponse(
         BigDecimal valorEntrada,
         BigDecimal valorInstalacao,
         BigDecimal valorTotal,
+        BigDecimal valorSemDesconto,
+        String nomeOferta,
         String criadoPorNome,
         Instant criadoEm,
         Instant atualizadoEm

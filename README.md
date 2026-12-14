@@ -67,10 +67,16 @@ cd frontend && npm test
 ```
 
 O teste do PDF também gera arquivos de exemplo para conferir o visual:
-`backend/target/orcamento-exemplo.pdf` e `backend/target/orcamento-muitos-itens.pdf`.
+`backend/target/orcamento-exemplo.pdf` (com oferta), `orcamento-sem-oferta.pdf` e `orcamento-muitos-itens.pdf`.
 
-As imagens de cabeçalho e rodapé do PDF ficam em `backend/src/main/resources/pdf/`
-(`cabecalho.jpg` e `rodape.jpg`). Para trocar, basta substituir os arquivos mantendo os nomes.
+O PDF segue o modelo de 7 páginas da GDS Solar: capa, equipamentos e oferta, preço e proposta,
+componentes do sistema, sobre nós, incluso na proposta e serviços/termos (validade de 07 dias).
+O bloco "De R$ X / Por apenas R$ Y / Economize R$ Z" só aparece quando o orçamento tem
+**valor sem desconto**; sem ele, o PDF mostra "Investimento R$ total".
+
+As imagens do PDF ficam em `backend/src/main/resources/pdf/` (`capa.jpg`, `cabecalho.jpg`,
+`rodape.jpg`, fotos e ícones). Para trocar, basta substituir os arquivos mantendo os nomes.
+Os textos fixos (Sobre nós, Incluso, Serviços, Termos) estão em `PdfOrcamentoService.java`.
 
 ## Problemas comuns
 

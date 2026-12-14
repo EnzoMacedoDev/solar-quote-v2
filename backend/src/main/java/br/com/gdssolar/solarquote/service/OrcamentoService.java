@@ -31,6 +31,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.EnumMap;
 import java.util.List;
@@ -199,6 +200,14 @@ public class OrcamentoService {
         orcamento.setValorEntrada(dados.valorEntrada());
         orcamento.setValorInstalacao(dados.valorInstalacao());
         orcamento.setValorTotal(dados.valorTotal());
+
+        BigDecimal semDesconto = dados.valorSemDesconto();
+        if (semDesconto != null && semDesconto.compareTo(dados.valorTotal()) <= 0) {
+            throw new RegraNegocioException("O valor sem desconto (\"De\") precisa ser maior que o valor total.");
+        }
+        orcamento.setValorSemDesconto(semDesconto);
+        String nomeOferta = dados.nomeOferta() == null ? "" : dados.nomeOferta().trim();
+        orcamento.setNomeOferta(semDesconto == null || nomeOferta.isEmpty() ? null : nomeOferta);
     }
 
     /** Copia os dados atuais do painel e calcula com a regra oficial. */

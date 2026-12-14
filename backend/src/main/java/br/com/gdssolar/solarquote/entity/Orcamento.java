@@ -63,6 +63,14 @@ public class Orcamento {
     @Column(name = "valor_total", nullable = false, precision = 12, scale = 2)
     private BigDecimal valorTotal;
 
+    /** Valor "De" da oferta (opcional). Quando informado, é maior que o valor total. */
+    @Column(name = "valor_sem_desconto", precision = 12, scale = 2)
+    private BigDecimal valorSemDesconto;
+
+    /** Nome da oferta mostrado no PDF, ex.: "BLACK FRIDAY" (opcional). */
+    @Column(name = "nome_oferta", length = 60)
+    private String nomeOferta;
+
     @OneToOne(mappedBy = "orcamento", cascade = CascadeType.ALL, orphanRemoval = true, optional = false)
     private SistemaFotovoltaico sistema;
 

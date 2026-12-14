@@ -47,6 +47,7 @@ export default function ResumoOrcamento({ formulario, painel, dimensionamento })
         <dl>
           <Linha rotulo="Entrada" valor={moedaOuTraco(formulario.valorEntrada)} />
           <Linha rotulo="Na instalação" valor={moedaOuTraco(formulario.valorInstalacao)} />
+          {formulario.valorSemDesconto?.trim() && <Linha rotulo="De (sem desconto)" valor={moedaOuTraco(formulario.valorSemDesconto)} />}
         </dl>
       </div>
 

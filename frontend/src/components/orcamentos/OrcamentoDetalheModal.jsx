@@ -146,6 +146,13 @@ export default function OrcamentoDetalheModal({ orcamentoId, onClose, onEditar, 
             <Campo rotulo="Na instalação">{formatarMoeda(orcamento.valorInstalacao)}</Campo>
             <Campo rotulo="Valor total"><span className="text-base text-brand-800">{formatarMoeda(orcamento.valorTotal)}</span></Campo>
           </dl>
+          {orcamento.valorSemDesconto != null && (
+            <p className="mt-4 rounded-lg bg-sol-50 px-3 py-2 text-sm text-slate-700">
+              <span className="font-medium">{orcamento.nomeOferta || "Oferta especial"}:</span>{" "}
+              de <span className="line-through">{formatarMoeda(orcamento.valorSemDesconto)}</span> por{" "}
+              <span className="font-medium text-brand-800">{formatarMoeda(orcamento.valorTotal)}</span>
+            </p>
+          )}
         </SecaoFormulario>
 
         <SecaoFormulario icon={History} titulo="Histórico de status">

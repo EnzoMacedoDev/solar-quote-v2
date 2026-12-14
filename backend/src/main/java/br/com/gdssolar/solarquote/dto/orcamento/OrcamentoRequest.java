@@ -16,6 +16,7 @@ import java.util.List;
  * Dados para criar ou editar um orçamento.
  * Potência e geração NÃO vêm do frontend: o backend calcula a partir do painel e da quantidade.
  * Entrada, valor na instalação e valor total são digitados (não existe fórmula entre eles).
+ * Valor sem desconto e nome da oferta são opcionais e só servem para o bloco de oferta do PDF.
  */
 public record OrcamentoRequest(
         @NotBlank(message = "Informe o nome do cliente.")
@@ -49,7 +50,14 @@ public record OrcamentoRequest(
         @NotNull(message = "Informe o valor total do orçamento.")
         @DecimalMin(value = "0.00", message = "O valor total não pode ser negativo.")
         @Digits(integer = 10, fraction = 2, message = "Use no máximo 2 casas decimais.")
-        BigDecimal valorTotal
+        BigDecimal valorTotal,
+
+        @DecimalMin(value = "0.00", message = "O valor sem desconto não pode ser negativo.")
+        @Digits(integer = 10, fraction = 2, message = "Use no máximo 2 casas decimais.")
+        BigDecimal valorSemDesconto,
+
+        @Size(max = 60, message = "O nome da oferta pode ter no máximo 60 caracteres.")
+        String nomeOferta
 ) {
     public List<ItemOrcamentoRequest> itensOuVazio() {
         return itens == null ? List.of() : itens;

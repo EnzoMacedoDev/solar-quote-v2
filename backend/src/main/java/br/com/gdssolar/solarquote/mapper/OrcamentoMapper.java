@@ -57,6 +57,8 @@ public final class OrcamentoMapper {
                 o.getValorEntrada(),
                 o.getValorInstalacao(),
                 o.getValorTotal(),
+                o.getValorSemDesconto(),
+                o.getNomeOferta(),
                 o.getCriadoPor().getNome(),
                 o.getCriadoEm(),
                 o.getAtualizadoEm());

@@ -16,53 +16,68 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Gera PDFs de exemplo em backend/target/ para conferir o visual:
- *   target/orcamento-exemplo.pdf        (igual ao modelo da GDS)
- *   target/orcamento-muitos-itens.pdf   (ocupa mais de uma página)
+ *   target/orcamento-exemplo.pdf        (igual ao modelo da GDS, com oferta)
+ *   target/orcamento-sem-oferta.pdf     (sem valor "De", com entrada e instalação)
+ *   target/orcamento-muitos-itens.pdf   (tabela ocupa mais de uma página)
  * Rodar: ./mvnw test   (Windows: mvnw.cmd test)
  */
 class PdfOrcamentoServiceTest {
 
     private final PdfOrcamentoService servico = new PdfOrcamentoService();
 
+    private static final List<OrcamentoDetalheResponse.Item> ITENS_DO_MODELO = List.of(
+            item("Inversor AUXSOL/SAJ 20 KW", "1", null),
+            item("Estrutura fixação - PERFIL", "41", null),
+            item("Material elétrico/DPS/Disjuntores", "10", "Kit"),
+            item("Eletrodutos/Componentes", "10", "Kit"));
+
     @Test
-    void geraPdfDoModelo() throws IOException {
-        var itens = List.of(
-                item("Estrutura fixação - PERFIL", "3", null),
-                item("Material elétrico/DPS/Disjuntores", "10", "kit"),
-                item("Eletrodutos/Componentes", "10", "kit"));
-
-        byte[] pdf = servico.gerar(orcamento(itens, new BigDecimal("1700"), new BigDecimal("1000")));
-
-        assertThat(new String(pdf, 0, 5)).isEqualTo("%PDF-");
-        Files.write(Path.of("target", "orcamento-exemplo.pdf"), pdf);
+    void geraPdfDoModeloComOferta() throws IOException {
+        byte[] pdf = servico.gerar(orcamento("Shirley", ITENS_DO_MODELO,
+                null, null, "45900", "49572", "BLACK FRIDAY"));
+        salvar(pdf, "orcamento-exemplo.pdf");
     }
 
     @Test
-    void geraPdfComMuitosItensESemValoresDePagamento() throws IOException {
+    void geraPdfSemOfertaComEntradaEInstalacao() throws IOException {
+        byte[] pdf = servico.gerar(orcamento("Paulo Marcos Antunes Scartezini", ITENS_DO_MODELO,
+                "1700", "1000", "45900", null, null));
+        salvar(pdf, "orcamento-sem-oferta.pdf");
+    }
+
+    @Test
+    void geraPdfComMuitosItens() throws IOException {
         List<OrcamentoDetalheResponse.Item> itens = new ArrayList<>();
         for (int i = 1; i <= 30; i++) {
             itens.add(item("Item adicional de teste número " + i, "2.5", "m"));
         }
+        byte[] pdf = servico.gerar(orcamento("Shirley", itens, "5000", null, "45900", "49572", null));
+        salvar(pdf, "orcamento-muitos-itens.pdf");
+    }
 
-        byte[] pdf = servico.gerar(orcamento(itens, null, null));
-
+    private static void salvar(byte[] pdf, String nome) throws IOException {
         assertThat(new String(pdf, 0, 5)).isEqualTo("%PDF-");
-        Files.write(Path.of("target", "orcamento-muitos-itens.pdf"), pdf);
+        Files.write(Path.of("target", nome), pdf);
     }
 
     private static OrcamentoDetalheResponse.Item item(String descricao, String quantidade, String unidade) {
         return new OrcamentoDetalheResponse.Item(1L, descricao, new BigDecimal(quantidade), unidade);
     }
 
-    private static OrcamentoDetalheResponse orcamento(List<OrcamentoDetalheResponse.Item> itens,
-                                                      BigDecimal entrada, BigDecimal instalacao) {
+    private static BigDecimal valor(String texto) {
+        return texto == null ? null : new BigDecimal(texto);
+    }
+
+    private static OrcamentoDetalheResponse orcamento(String cliente, List<OrcamentoDetalheResponse.Item> itens,
+                                                      String entrada, String instalacao, String total,
+                                                      String semDesconto, String nomeOferta) {
         var sistema = new OrcamentoDetalheResponse.Sistema(
-                1L, "Ronma Solar 550 Wp", "RONMA SOLAR", 550, new BigDecimal("461.45"),
-                3, 1650L, new BigDecimal("1.650"), new BigDecimal("209.550"));
+                1L, "OSDA 620 W bifacial", "OSDA", 620, new BigDecimal("700.00"),
+                41, 25420L, new BigDecimal("25.420"), new BigDecimal("3228.340"));
         return new OrcamentoDetalheResponse(
-                1L, "ORC-2026-0001", 1L, "Paulo Marcos Antunes Scartezini", "GOIÂNIA - GO",
+                1L, "ORC-2026-0042", 1L, cliente, "Goiânia - GO",
                 StatusOrcamento.EM_ELABORACAO, sistema, itens,
-                entrada, instalacao, new BigDecimal("2700"),
-                "Enzo Macedo", Instant.parse("2026-08-11T13:00:00Z"), Instant.now());
+                valor(entrada), valor(instalacao), valor(total), valor(semDesconto), nomeOferta,
+                "Enzo Macedo", Instant.parse("2026-12-14T13:00:00Z"), Instant.now());
     }
 }

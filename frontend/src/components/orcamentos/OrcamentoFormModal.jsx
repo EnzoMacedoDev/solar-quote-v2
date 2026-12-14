@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { CircleAlert, FileText, Gauge, MapPin, SolarPanel, User, Wallet } from "lucide-react";
+import { BadgePercent, CircleAlert, FileText, Gauge, MapPin, SolarPanel, User, Wallet } from "lucide-react";
 import QuantidadeInput from "../calculadora/QuantidadeInput";
 import Button from "../ui/Button";
 import Input from "../ui/Input";
@@ -202,6 +202,13 @@ function FormularioOrcamento({ orcamento, inicial, onClose, onSalvo }) {
               <Input label="Entrada" prefix="R$" inputMode="decimal" placeholder="0,00" value={form.valorEntrada} onChange={(e) => alterar("valorEntrada", e.target.value)} error={erros.valorEntrada} />
               <Input label="Na instalação" prefix="R$" inputMode="decimal" placeholder="0,00" value={form.valorInstalacao} onChange={(e) => alterar("valorInstalacao", e.target.value)} error={erros.valorInstalacao} />
               <Input label="Valor total" required prefix="R$" inputMode="decimal" placeholder="0,00" value={form.valorTotal} onChange={(e) => alterar("valorTotal", e.target.value)} error={erros.valorTotal} />
+            </div>
+          </SecaoFormulario>
+
+          <SecaoFormulario icon={BadgePercent} titulo="Oferta no PDF" descricao="Opcional. Preencha o valor sem desconto para o PDF mostrar “De R$ … / Por apenas R$ …”.">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Input label="Valor sem desconto (De)" prefix="R$" inputMode="decimal" placeholder="Ex.: 49.572,00" hint="Precisa ser maior que o valor total." value={form.valorSemDesconto} onChange={(e) => alterar("valorSemDesconto", e.target.value)} error={erros.valorSemDesconto} />
+              <Input label="Nome da oferta" placeholder="Ex.: BLACK FRIDAY" maxLength={60} hint="Sem nome, o PDF usa “OFERTA ESPECIAL”." value={form.nomeOferta} onChange={(e) => alterar("nomeOferta", e.target.value)} error={erros.nomeOferta} />
             </div>
           </SecaoFormulario>
         </form>

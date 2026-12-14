@@ -84,3 +84,19 @@ test("edição: orçamento salvo volta para o formulário e gera o mesmo payload
   assert.equal(p.valorInstalacao, null);
   assert.deepEqual(p.itens[1], { descricao: "Kit", quantidade: 10, unidade: null });
 });
+
+test("oferta: valor sem desconto é opcional e precisa ser maior que o total", () => {
+  const f = valido();
+  assert.equal(montarPayload(f).valorSemDesconto, null);
+  assert.equal(montarPayload(f).nomeOferta, null);
+
+  f.valorSemDesconto = "2.700,00";
+  assert.ok(validarOrcamento(f).valorSemDesconto, "igual ao total não pode");
+
+  f.valorSemDesconto = "49.572,00";
+  f.nomeOferta = "  BLACK FRIDAY ";
+  assert.deepEqual(validarOrcamento(f), {});
+  const p = montarPayload(f);
+  assert.equal(p.valorSemDesconto, 49572);
+  assert.equal(p.nomeOferta, "BLACK FRIDAY");
+});
