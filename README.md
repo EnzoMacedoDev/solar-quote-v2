@@ -8,6 +8,8 @@ Sistema interno de gestão de orçamentos de energia solar.
 | Backend  | Java 25, Spring Boot 4.1, Spring Data JPA, Flyway  | `backend/`  |
 | Banco    | PostgreSQL                                         | —           |
 
+> **Publicação (Render + Neon):** veja [docs/DEPLOY.md](docs/DEPLOY.md).
+
 ## Pré-requisitos
 
 - JDK 25
@@ -99,6 +101,7 @@ As imagens de cabeçalho e rodapé do PDF ficam em `backend/src/main/resources/p
 | `ADMIN_SENHA` | primeira vez | mínimo 8 caracteres |
 | `JWT_EXPIRACAO` | não | `8h` (duração da sessão) |
 | `CORS_ALLOWED_ORIGINS` | não | `http://localhost:5173` |
+| `DB_POOL_MAX` | não | `10` (máximo de conexões com o banco; `5` no Render) |
 | `PORT` | não | `8080` |
 
 **frontend/.env** (opcional)

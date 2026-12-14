@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { CircleAlert, Eye, EyeOff, Lock, LogIn, Mail } from "lucide-react";
 import Logo from "../../components/layout/Logo";
@@ -25,6 +25,17 @@ export default function LoginPage() {
   const [erroGeral, setErroGeral] = useState("");
   const [mostrarSenha, setMostrarSenha] = useState(false);
   const [enviando, setEnviando] = useState(false);
+  const [demorando, setDemorando] = useState(false);
+
+  // se o login demorar, provavelmente o servidor está acordando (plano grátis)
+  useEffect(() => {
+    if (!enviando) {
+      setDemorando(false);
+      return undefined;
+    }
+    const timer = setTimeout(() => setDemorando(true), 5000);
+    return () => clearTimeout(timer);
+  }, [enviando]);
 
   // depois do login, sempre o Dashboard
   if (autenticado) return <Navigate to="/" replace />;
@@ -120,6 +131,11 @@ export default function LoginPage() {
             <Button type="submit" variant="primary" size="lg" icon={LogIn} loading={enviando} fullWidth>
               Entrar
             </Button>
+            {demorando && (
+              <p role="status" className="text-center text-sm text-slate-500">
+                O servidor está iniciando. Isso pode levar até 1 minuto no primeiro acesso do dia.
+              </p>
+            )}
           </form>
         </div>
       </main>

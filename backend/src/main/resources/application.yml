@@ -13,6 +13,10 @@ spring:
     url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
+    hikari:
+      # poucas conexões: o banco grátis (Neon) e o servidor grátis (Render) são pequenos
+      maximum-pool-size: ${DB_POOL_MAX:10}
+      minimum-idle: 1
 
   jpa:
     open-in-view: false

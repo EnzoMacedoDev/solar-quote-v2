@@ -10,7 +10,8 @@ export const EVENTO_SESSAO_EXPIRADA = "solarquote:sessao-expirada";
  */
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "/api",
-  timeout: 15000,
+  // no plano grátis do Render o servidor "dorme" e leva até ~1 min para acordar
+  timeout: 90000,
   headers: { "Content-Type": "application/json" },
 });
 
