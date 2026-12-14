@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Download, FileText, History, ListChecks, Pencil, RefreshCw, SolarPanel, Trash2, User, Wallet } from "lucide-react";
 import Button from "../ui/Button";
+import { rotuloOferta } from "../../utils/oferta";
 import Modal from "../ui/Modal";
 import Select from "../ui/Select";
 import { PageLoader } from "../ui/Spinner";
@@ -148,7 +149,7 @@ export default function OrcamentoDetalheModal({ orcamentoId, onClose, onEditar, 
           </dl>
           {orcamento.valorSemDesconto != null && (
             <p className="mt-4 rounded-lg bg-sol-50 px-3 py-2 text-sm text-slate-700">
-              <span className="font-medium">{orcamento.nomeOferta || "Oferta especial"}:</span>{" "}
+              <span className="font-medium">{rotuloOferta(orcamento.nomeOferta)}:</span>{" "}
               de <span className="line-through">{formatarMoeda(orcamento.valorSemDesconto)}</span> por{" "}
               <span className="font-medium text-brand-800">{formatarMoeda(orcamento.valorTotal)}</span>
             </p>

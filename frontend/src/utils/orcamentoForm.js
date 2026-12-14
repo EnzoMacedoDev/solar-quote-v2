@@ -1,5 +1,6 @@
 import { validarQuantidade } from "./dimensionamento.js";
 import { decimalParaCampo, lerDecimal, temNoMaximoCasas } from "./numeros.js";
+import { TIPO_OFERTA_PADRAO, TIPOS_OFERTA } from "./oferta.js";
 
 let proximaChave = 1;
 
@@ -18,8 +19,9 @@ export function formularioVazio(inicial = {}) {
     valorEntrada: "",
     valorInstalacao: "",
     valorTotal: "",
+    temOferta: false,
+    tipoOferta: TIPO_OFERTA_PADRAO,
     valorSemDesconto: "",
-    nomeOferta: "",
     ...inicial,
   };
 }
@@ -42,8 +44,9 @@ export function formularioDoOrcamento(orcamento) {
     valorEntrada: decimalParaCampo(orcamento.valorEntrada),
     valorInstalacao: decimalParaCampo(orcamento.valorInstalacao),
     valorTotal: decimalParaCampo(orcamento.valorTotal),
+    temOferta: orcamento.valorSemDesconto != null,
+    tipoOferta: TIPOS_OFERTA.some((t) => t.value === orcamento.nomeOferta) ? orcamento.nomeOferta : TIPO_OFERTA_PADRAO,
     valorSemDesconto: decimalParaCampo(orcamento.valorSemDesconto),
-    nomeOferta: orcamento.nomeOferta ?? "",
   });
 }
 
@@ -91,13 +94,15 @@ export function validarOrcamento(f) {
   definir("valorInstalacao", validarValor(f.valorInstalacao, { obrigatorio: false }));
   definir("valorTotal", validarValor(f.valorTotal, { obrigatorio: true, nome: "o valor total" }));
 
-  definir("valorSemDesconto", validarValor(f.valorSemDesconto, { obrigatorio: false }));
-  const semDesconto = lerDecimal(f.valorSemDesconto);
-  const total = lerDecimal(f.valorTotal);
-  if (!erros.valorSemDesconto && !erros.valorTotal && semDesconto !== null && semDesconto <= total) {
-    erros.valorSemDesconto = "Precisa ser maior que o valor total.";
+  if (f.temOferta) {
+    definir("valorSemDesconto", validarValor(f.valorSemDesconto, { obrigatorio: true, nome: "o valor sem desconto" }));
+    const semDesconto = lerDecimal(f.valorSemDesconto);
+    const total = lerDecimal(f.valorTotal);
+    if (!erros.valorSemDesconto && !erros.valorTotal && semDesconto <= total) {
+      erros.valorSemDesconto = "Precisa ser maior que o valor total.";
+    }
+    if (!TIPOS_OFERTA.some((t) => t.value === f.tipoOferta)) erros.tipoOferta = "Escolha o tipo da oferta.";
   }
-  if (f.nomeOferta.trim().length > 60) erros.nomeOferta = "Máximo de 60 caracteres.";
 
   return erros;
 }
@@ -117,7 +122,7 @@ export function montarPayload(f) {
     valorEntrada: lerDecimal(f.valorEntrada),
     valorInstalacao: lerDecimal(f.valorInstalacao),
     valorTotal: lerDecimal(f.valorTotal),
-    valorSemDesconto: lerDecimal(f.valorSemDesconto),
-    nomeOferta: f.nomeOferta.trim() || null,
+    valorSemDesconto: f.temOferta ? lerDecimal(f.valorSemDesconto) : null,
+    nomeOferta: f.temOferta ? f.tipoOferta : null,
   };
 }

@@ -18,7 +18,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Gera PDFs de exemplo em backend/target/ para conferir o visual:
  *   target/orcamento-exemplo.pdf        (igual ao modelo da GDS, com oferta)
  *   target/orcamento-sem-oferta.pdf     (sem valor "De", com entrada e instalação)
- *   target/orcamento-muitos-itens.pdf   (tabela ocupa mais de uma página)
+ *   target/orcamento-muitos-itens.pdf   (tabela ocupa mais de uma página, oferta "Promoção")
  * Rodar: ./mvnw test   (Windows: mvnw.cmd test)
  */
 class PdfOrcamentoServiceTest {
@@ -51,7 +51,7 @@ class PdfOrcamentoServiceTest {
         for (int i = 1; i <= 30; i++) {
             itens.add(item("Item adicional de teste número " + i, "2.5", "m"));
         }
-        byte[] pdf = servico.gerar(orcamento("Shirley", itens, "5000", null, "45900", "49572", null));
+        byte[] pdf = servico.gerar(orcamento("Shirley", itens, "5000", null, "45900", "49572", "PROMOÇÃO"));
         salvar(pdf, "orcamento-muitos-itens.pdf");
     }
 

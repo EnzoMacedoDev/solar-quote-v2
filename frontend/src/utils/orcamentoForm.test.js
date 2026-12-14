@@ -85,18 +85,35 @@ test("edição: orçamento salvo volta para o formulário e gera o mesmo payload
   assert.deepEqual(p.itens[1], { descricao: "Kit", quantidade: 10, unidade: null });
 });
 
-test("oferta: valor sem desconto é opcional e precisa ser maior que o total", () => {
+test("oferta: desmarcada não envia nada; marcada exige valor maior que o total", () => {
   const f = valido();
-  assert.equal(montarPayload(f).valorSemDesconto, null);
+  f.valorSemDesconto = "49.572,00";
+  assert.equal(montarPayload(f).valorSemDesconto, null, "sem marcar, ignora o valor digitado");
   assert.equal(montarPayload(f).nomeOferta, null);
+
+  f.temOferta = true;
+  f.valorSemDesconto = "";
+  assert.ok(validarOrcamento(f).valorSemDesconto, "marcada exige o valor");
 
   f.valorSemDesconto = "2.700,00";
   assert.ok(validarOrcamento(f).valorSemDesconto, "igual ao total não pode");
 
   f.valorSemDesconto = "49.572,00";
-  f.nomeOferta = "  BLACK FRIDAY ";
+  f.tipoOferta = "PROMOÇÃO";
   assert.deepEqual(validarOrcamento(f), {});
   const p = montarPayload(f);
   assert.equal(p.valorSemDesconto, 49572);
-  assert.equal(p.nomeOferta, "BLACK FRIDAY");
+  assert.equal(p.nomeOferta, "PROMOÇÃO");
+});
+
+test("oferta: edição de orçamento com oferta volta marcada", () => {
+  const f = formularioDoOrcamento({
+    clienteNome: "Shirley", localInstalacao: "Goiânia - GO",
+    sistema: { painelId: 4, quantidadePaineis: 41 }, itens: [],
+    valorEntrada: null, valorInstalacao: null, valorTotal: 45900,
+    valorSemDesconto: 49572, nomeOferta: "BLACK FRIDAY",
+  });
+  assert.equal(f.temOferta, true);
+  assert.equal(f.tipoOferta, "BLACK FRIDAY");
+  assert.equal(f.valorSemDesconto, "49572,00");
 });

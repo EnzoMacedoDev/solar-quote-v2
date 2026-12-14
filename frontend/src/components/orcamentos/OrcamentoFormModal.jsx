@@ -1,12 +1,16 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { BadgePercent, CircleAlert, FileText, Gauge, MapPin, SolarPanel, User, Wallet } from "lucide-react";
+import { BadgePercent, CircleAlert, FileText, Gauge, SolarPanel, User, Wallet } from "lucide-react";
 import QuantidadeInput from "../calculadora/QuantidadeInput";
+import Checkbox from "../ui/Checkbox";
+import SegmentedControl from "../ui/SegmentedControl";
+import { TIPOS_OFERTA } from "../../utils/oferta";
 import Button from "../ui/Button";
 import Input from "../ui/Input";
 import Modal from "../ui/Modal";
 import Select from "../ui/Select";
 import Spinner from "../ui/Spinner";
+import CidadeInput from "./CidadeInput";
 import ClienteInput from "./ClienteInput";
 import ItensEditor from "./ItensEditor";
 import ResumoOrcamento from "./ResumoOrcamento";
@@ -170,16 +174,7 @@ function FormularioOrcamento({ orcamento, inicial, onClose, onSalvo }) {
           <SecaoFormulario icon={User} titulo="Cliente" descricao="Quem recebe a proposta e onde será a instalação.">
             <div className="grid gap-4 sm:grid-cols-2">
               <ClienteInput value={form.clienteNome} onChange={(v) => alterar("clienteNome", v)} error={erros.clienteNome} data-autofocus />
-              <Input
-                label="Local da instalação"
-                required
-                icon={MapPin}
-                placeholder="Goiânia - GO"
-                value={form.localInstalacao}
-                onChange={(e) => alterar("localInstalacao", e.target.value)}
-                error={erros.localInstalacao}
-                maxLength={150}
-              />
+              <CidadeInput value={form.localInstalacao} onChange={(v) => alterar("localInstalacao", v)} error={erros.localInstalacao} />
             </div>
           </SecaoFormulario>
 
@@ -205,10 +200,24 @@ function FormularioOrcamento({ orcamento, inicial, onClose, onSalvo }) {
             </div>
           </SecaoFormulario>
 
-          <SecaoFormulario icon={BadgePercent} titulo="Oferta no PDF" descricao="Opcional. Preencha o valor sem desconto para o PDF mostrar “De R$ … / Por apenas R$ …”.">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Input label="Valor sem desconto (De)" prefix="R$" inputMode="decimal" placeholder="Ex.: 49.572,00" hint="Precisa ser maior que o valor total." value={form.valorSemDesconto} onChange={(e) => alterar("valorSemDesconto", e.target.value)} error={erros.valorSemDesconto} />
-              <Input label="Nome da oferta" placeholder="Ex.: BLACK FRIDAY" maxLength={60} hint="Sem nome, o PDF usa “OFERTA ESPECIAL”." value={form.nomeOferta} onChange={(e) => alterar("nomeOferta", e.target.value)} error={erros.nomeOferta} />
+          <SecaoFormulario icon={BadgePercent} titulo="Oferta no PDF" descricao="Opcional. Mostra no PDF “De R$ … / Por apenas R$ …”.">
+            <div className="space-y-4">
+              <Checkbox
+                label="Oferta especial"
+                description="Marque para mostrar a faixa de oferta e o valor sem desconto no PDF."
+                checked={form.temOferta}
+                onChange={(marcado) => alterar("temOferta", marcado)}
+              />
+              {form.temOferta && (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <p className="mb-1.5 text-sm font-medium text-slate-700">Tipo da oferta</p>
+                    <SegmentedControl label="Tipo da oferta" options={TIPOS_OFERTA} value={form.tipoOferta} onChange={(valor) => alterar("tipoOferta", valor)} />
+                    {erros.tipoOferta && <p className="mt-1 text-xs text-red-600">{erros.tipoOferta}</p>}
+                  </div>
+                  <Input label="Valor sem desconto (De)" required prefix="R$" inputMode="decimal" placeholder="Ex.: 49.572,00" hint="Precisa ser maior que o valor total." value={form.valorSemDesconto} onChange={(e) => alterar("valorSemDesconto", e.target.value)} error={erros.valorSemDesconto} />
+                </div>
+              )}
             </div>
           </SecaoFormulario>
         </form>

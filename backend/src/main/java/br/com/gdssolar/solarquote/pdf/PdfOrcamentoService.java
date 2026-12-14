@@ -231,9 +231,7 @@ public class PdfOrcamentoService {
         PdfPCell chamada = celulaSemBorda();
         chamada.setPaddingTop(16);
         chamada.addElement(paragrafo("ENERGIA SOLAR COM CONDIÇÃO ESPECIAL!", OFERTA_CHAMADA, Element.ALIGN_CENTER));
-        Paragraph apoio = paragrafo(nome.equals(OFERTA_PADRAO)
-                ? "Aproveite esta oferta especial"
-                : "Aproveite a oferta de " + capitalizar(nome), OFERTA_APOIO, Element.ALIGN_CENTER);
+        Paragraph apoio = paragrafo(fraseDaOferta(nome), OFERTA_APOIO, Element.ALIGN_CENTER);
         apoio.setSpacingBefore(4);
         chamada.addElement(apoio);
         chamada.setPaddingBottom(14);
@@ -699,6 +697,15 @@ public class PdfOrcamentoService {
     private static String nomeOferta(OrcamentoDetalheResponse o) {
         String nome = o.nomeOferta();
         return nome == null || nome.isBlank() ? OFERTA_PADRAO : nome.trim().toUpperCase(Locale.ROOT);
+    }
+
+    /** Frase abaixo de "ENERGIA SOLAR COM CONDIÇÃO ESPECIAL!". */
+    private static String fraseDaOferta(String nome) {
+        return switch (nome) {
+            case OFERTA_PADRAO -> "Aproveite esta oferta especial";
+            case "PROMOÇÃO" -> "Aproveite esta promoção";
+            default -> "Aproveite a oferta de " + capitalizar(nome);
+        };
     }
 
     /** "BLACK FRIDAY" → "Black Friday" */

@@ -56,7 +56,8 @@ public record OrcamentoRequest(
         @Digits(integer = 10, fraction = 2, message = "Use no máximo 2 casas decimais.")
         BigDecimal valorSemDesconto,
 
-        @Size(max = 60, message = "O nome da oferta pode ter no máximo 60 caracteres.")
+        /** "BLACK FRIDAY" ou "PROMOÇÃO". Obrigatório quando há valor sem desconto. */
+        @Size(max = 60, message = "O tipo da oferta pode ter no máximo 60 caracteres.")
         String nomeOferta
 ) {
     public List<ItemOrcamentoRequest> itensOuVazio() {

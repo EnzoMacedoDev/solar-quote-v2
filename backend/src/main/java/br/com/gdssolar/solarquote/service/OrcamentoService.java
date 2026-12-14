@@ -37,6 +37,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Orçamentos são individuais: cada usuário só lista, vê, edita e exclui os que criou.
@@ -44,6 +45,9 @@ import java.util.Map;
  */
 @Service
 public class OrcamentoService {
+
+    /** Tipos de oferta aceitos (texto mostrado na faixa do PDF). */
+    private static final Set<String> TIPOS_OFERTA = Set.of("BLACK FRIDAY", "PROMOÇÃO");
 
     private static final int TAMANHO_MAXIMO_PAGINA = 100;
 
@@ -205,9 +209,12 @@ public class OrcamentoService {
         if (semDesconto != null && semDesconto.compareTo(dados.valorTotal()) <= 0) {
             throw new RegraNegocioException("O valor sem desconto (\"De\") precisa ser maior que o valor total.");
         }
+        String nomeOferta = dados.nomeOferta() == null ? null : dados.nomeOferta().trim();
+        if (semDesconto != null && (nomeOferta == null || !TIPOS_OFERTA.contains(nomeOferta))) {
+            throw new RegraNegocioException("Escolha o tipo da oferta: Black Friday ou Promoção.");
+        }
         orcamento.setValorSemDesconto(semDesconto);
-        String nomeOferta = dados.nomeOferta() == null ? "" : dados.nomeOferta().trim();
-        orcamento.setNomeOferta(semDesconto == null || nomeOferta.isEmpty() ? null : nomeOferta);
+        orcamento.setNomeOferta(semDesconto == null ? null : nomeOferta);
     }
 
     /** Copia os dados atuais do painel e calcula com a regra oficial. */

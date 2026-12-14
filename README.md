@@ -71,8 +71,9 @@ O teste do PDF também gera arquivos de exemplo para conferir o visual:
 
 O PDF segue o modelo de 7 páginas da GDS Solar: capa, equipamentos e oferta, preço e proposta,
 componentes do sistema, sobre nós, incluso na proposta e serviços/termos (validade de 07 dias).
-O bloco "De R$ X / Por apenas R$ Y / Economize R$ Z" só aparece quando o orçamento tem
-**valor sem desconto**; sem ele, o PDF mostra "Investimento R$ total".
+O bloco "De R$ X / Por apenas R$ Y / Economize R$ Z" só aparece quando a opção
+**Oferta especial** está marcada no orçamento (tipo Black Friday ou Promoção, mais o valor
+sem desconto); sem ela, o PDF mostra "Investimento R$ total".
 
 As imagens do PDF ficam em `backend/src/main/resources/pdf/` (`capa.jpg`, `cabecalho.jpg`,
 `rodape.jpg`, fotos e ícones). Para trocar, basta substituir os arquivos mantendo os nomes.
