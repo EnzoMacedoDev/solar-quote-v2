@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { CircleAlert, Eye, EyeOff, Lock, LogIn, Mail } from "lucide-react";
+import BotaoTema from "../../components/layout/BotaoTema";
 import Logo from "../../components/layout/Logo";
 import Button from "../../components/ui/Button";
 import Input from "../../components/ui/Input";
@@ -78,7 +79,8 @@ export default function LoginPage() {
         <div className="pointer-events-none absolute -right-24 -bottom-24 size-72 rounded-full border-[40px] border-sol-400/10" aria-hidden />
       </aside>
 
-      <main className="flex items-center justify-center bg-white px-6 py-12 sm:px-12">
+      <main className="relative flex items-center justify-center bg-superficie px-6 py-12 sm:px-12">
+        <BotaoTema className="absolute top-4 right-4" />
         <div className="w-full max-w-sm">
           <div className="mb-8 lg:hidden">
             <div className="inline-flex rounded-xl bg-brand-950 px-4 py-3">

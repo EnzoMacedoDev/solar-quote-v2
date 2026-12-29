@@ -2,13 +2,14 @@ import { useLocation } from "react-router-dom";
 import { Menu } from "lucide-react";
 import { tituloDaRota } from "../../routes/navegacao";
 import ApiStatusIndicator from "./ApiStatusIndicator";
+import BotaoTema from "./BotaoTema";
 
 export default function Header({ onAbrirMenu }) {
   const { pathname } = useLocation();
   const secao = tituloDaRota(pathname);
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-slate-200 bg-white px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-slate-200 bg-superficie px-4 sm:px-6 lg:px-8">
       <button
         type="button"
         onClick={onAbrirMenu}
@@ -29,6 +30,7 @@ export default function Header({ onAbrirMenu }) {
       </nav>
 
       <ApiStatusIndicator />
+      <BotaoTema />
     </header>
   );
 }

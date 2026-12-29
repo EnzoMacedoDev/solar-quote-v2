@@ -13,7 +13,7 @@ export default function NaoEncontradaPage() {
         action={
           <Link
             to="/"
-            className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-900 px-4 text-sm font-medium text-white transition hover:bg-brand-950"
+            className="inline-flex h-10 items-center gap-2 rounded-lg bg-acao px-4 text-sm font-medium text-white transition hover:bg-acao-forte"
           >
             <ArrowLeft className="size-4" aria-hidden />
             Voltar ao Dashboard

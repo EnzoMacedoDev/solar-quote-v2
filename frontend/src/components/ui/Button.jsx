@@ -2,8 +2,8 @@ import { LoaderCircle } from "lucide-react";
 import { cn } from "../../utils/cn";
 
 const VARIANTES = {
-  primary: "bg-brand-900 text-white hover:bg-brand-950 shadow-sm",
-  secondary: "border border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50",
+  primary: "bg-acao text-white hover:bg-acao-forte shadow-sm",
+  secondary: "border border-slate-200 bg-superficie text-slate-700 hover:border-slate-300 hover:bg-slate-50",
   ghost: "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
   danger: "bg-red-600 text-white hover:bg-red-700 shadow-sm",
   "danger-ghost": "text-red-600 hover:bg-red-50 hover:text-red-700",
@@ -46,7 +46,7 @@ export default function Button({
       aria-busy={loading || undefined}
       className={cn(
         "inline-flex shrink-0 items-center justify-center rounded-lg font-medium whitespace-nowrap transition-colors",
-        "focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:outline-none",
+        "focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-superficie focus-visible:outline-none",
         "disabled:cursor-not-allowed disabled:opacity-60",
         VARIANTES[variant],
         somenteIcone ? TAMANHOS_ICONE[size] : TAMANHOS[size],

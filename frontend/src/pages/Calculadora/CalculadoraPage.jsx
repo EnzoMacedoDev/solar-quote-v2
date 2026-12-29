@@ -80,7 +80,7 @@ export default function CalculadoraPage() {
             title="Nenhum painel ativo"
             description="A calculadora usa os painéis ativos. Cadastre ou ative um painel para começar."
             action={
-              <Link to="/paineis" className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-900 px-4 text-sm font-medium text-white transition hover:bg-brand-950">
+              <Link to="/paineis" className="inline-flex h-10 items-center gap-2 rounded-lg bg-acao px-4 text-sm font-medium text-white transition hover:bg-acao-forte">
                 <SolarPanel className="size-4" aria-hidden />
                 Ir para Painéis solares
               </Link>

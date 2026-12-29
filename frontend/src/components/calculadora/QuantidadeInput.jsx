@@ -5,7 +5,7 @@ import { cn } from "../../utils/cn";
 import FormField, { classesCampo, descricaoCampo } from "../ui/FormField";
 
 const botao =
-  "flex size-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50";
+  "flex size-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-superficie text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50";
 
 /** Campo de quantidade com botões − e +. value é texto (o que foi digitado). */
 export default function QuantidadeInput({ label, value, onChange, error, hint, required }) {

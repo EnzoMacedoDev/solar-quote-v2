@@ -13,7 +13,7 @@ const TONS_ICONE = {
 /** Card de indicador (dashboard e contadores). value undefined + loading → esqueleto. */
 export default function StatCard({ label, value, icon: Icone, tone = "neutral", helper, loading = false }) {
   return (
-    <div className="flex items-start justify-between gap-3 rounded-xl border border-slate-200 bg-white p-5">
+    <div className="flex items-start justify-between gap-3 rounded-xl border border-slate-200 bg-superficie p-5">
       <div className="min-w-0">
         <p className="text-sm text-slate-500">{label}</p>
         {loading ? (

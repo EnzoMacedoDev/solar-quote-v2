@@ -25,7 +25,7 @@ export default function ResumoOrcamento({ formulario, painel, dimensionamento })
     <div className="space-y-4">
       <p className="text-xs font-medium tracking-wide text-slate-500 uppercase">Resumo</p>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-4">
+      <div className="rounded-xl border border-slate-200 bg-superficie p-4">
         <div className="mb-2 flex items-center gap-2.5 border-b border-slate-100 pb-3">
           <span className="flex size-8 items-center justify-center rounded-lg bg-sol-100 text-sol-700">
             <SolarPanel className="size-4" aria-hidden />
@@ -43,7 +43,7 @@ export default function ResumoOrcamento({ formulario, painel, dimensionamento })
         </dl>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-4">
+      <div className="rounded-xl border border-slate-200 bg-superficie p-4">
         <dl>
           <Linha rotulo="Entrada" valor={moedaOuTraco(formulario.valorEntrada)} />
           <Linha rotulo="Na instalação" valor={moedaOuTraco(formulario.valorInstalacao)} />
@@ -51,7 +51,7 @@ export default function ResumoOrcamento({ formulario, painel, dimensionamento })
         </dl>
       </div>
 
-      <div className="rounded-xl bg-brand-950 p-5 text-white">
+      <div className="rounded-xl bg-destaque p-5 text-white">
         <p className="text-sm text-brand-200">Valor total</p>
         <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">
           {total === null || Number.isNaN(total) ? "R$ —" : formatarMoeda(total)}

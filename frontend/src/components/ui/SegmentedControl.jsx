@@ -19,7 +19,7 @@ export default function SegmentedControl({ options, value, onChange, label, clas
             className={cn(
               "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition",
               "focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none",
-              selecionado ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-800"
+              selecionado ? "bg-superficie text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-800"
             )}
           >
             {opcao.label}

@@ -30,6 +30,39 @@
   --color-sol-600: #ca8a04;
   --color-sol-700: #a16207;
 
+  /* Superfícies e ações: mudam de cor no modo escuro (fim deste arquivo). */
+  --color-fundo: var(--color-slate-50);          /* fundo da página */
+  --color-superficie: #ffffff;                   /* cards, campos, modais */
+  --color-destaque: var(--color-brand-950);      /* card de destaque (valor total) */
+  --color-acao: var(--color-brand-900);          /* botão principal */
+  --color-acao-forte: var(--color-brand-950);    /* botão principal com o mouse em cima */
+
+  /* Só textos e só fundos suaves, para o modo escuro ajustar um sem mexer no outro. */
+  --text-color-red-600: var(--color-red-600);
+  --text-color-red-700: var(--color-red-700);
+  --text-color-red-800: var(--color-red-800);
+  --text-color-green-600: var(--color-green-600);
+  --text-color-green-700: var(--color-green-700);
+  --text-color-green-800: var(--color-green-800);
+  --text-color-sky-600: var(--color-sky-600);
+  --text-color-sky-700: var(--color-sky-700);
+  --text-color-sky-800: var(--color-sky-800);
+  --text-color-violet-700: var(--color-violet-700);
+  --text-color-violet-800: var(--color-violet-800);
+  --text-color-brand-600: var(--color-brand-600);
+  --text-color-brand-700: var(--color-brand-700);
+  --text-color-brand-800: var(--color-brand-800);
+  --text-color-brand-900: var(--color-brand-900);
+  --text-color-sol-700: var(--color-sol-700);
+  --background-color-red-50: var(--color-red-50);
+  --background-color-green-50: var(--color-green-50);
+  --background-color-sky-50: var(--color-sky-50);
+  --background-color-violet-50: var(--color-violet-50);
+  --background-color-brand-50: var(--color-brand-50);
+  --background-color-sol-50: var(--color-sol-50);
+  --background-color-sol-100: var(--color-sol-100);
+  --border-color-brand-200: var(--color-brand-200);
+
   --animate-fade-in: fade-in 150ms ease-out;
   --animate-modal-in: modal-in 180ms ease-out;
   --animate-toast-in: toast-in 200ms ease-out;
@@ -51,6 +84,64 @@
   }
 
   body {
-    @apply bg-slate-50 font-sans text-slate-800;
+    @apply bg-fundo font-sans text-slate-800;
   }
+}
+
+/*
+ * Modo escuro: troca só o valor dos tokens, então as telas não precisam de classes "dark:".
+ * A escala slate fica invertida (50 = fundo escuro, 900 = texto claro).
+ */
+[data-tema="escuro"] {
+  color-scheme: dark;
+
+  --color-fundo: #0b1411;
+  --color-superficie: #13201b;
+  --color-destaque: #1c4736;
+  --color-acao: #2a6a4e;
+  --color-acao-forte: #225640;
+
+  --color-slate-50: #182822;
+  --color-slate-100: #1f312a;
+  --color-slate-200: #2a3f36;
+  --color-slate-300: #3f584c;
+  --color-slate-400: #82998e;
+  --color-slate-500: #9cb1a7;
+  --color-slate-600: #b6c7bf;
+  --color-slate-700: #d0dcd6;
+  --color-slate-800: #e2ebe6;
+  --color-slate-900: #f3f8f5;
+
+  /* bordas suaves dos avisos e selos */
+  --color-red-200: #5f2a2a;
+  --color-green-200: #1f5535;
+  --color-sky-200: #1d4b66;
+  --color-violet-200: #46357a;
+  --color-sol-200: #57480f;
+
+  --background-color-red-50: #331a1a;
+  --background-color-green-50: #133322;
+  --background-color-sky-50: #122c3b;
+  --background-color-violet-50: #271f42;
+  --background-color-brand-50: #1a382b;
+  --background-color-sol-50: #2e2810;
+  --background-color-sol-100: #372f10;
+  --border-color-brand-200: #2a6a4e;
+
+  --text-color-red-600: #fca5a5;
+  --text-color-red-700: #fca5a5;
+  --text-color-red-800: #fca5a5;
+  --text-color-green-600: #86efac;
+  --text-color-green-700: #86efac;
+  --text-color-green-800: #86efac;
+  --text-color-sky-600: #7dd3fc;
+  --text-color-sky-700: #7dd3fc;
+  --text-color-sky-800: #7dd3fc;
+  --text-color-violet-700: #c4b5fd;
+  --text-color-violet-800: #c4b5fd;
+  --text-color-brand-600: #8cc2a6;
+  --text-color-brand-700: #8cc2a6;
+  --text-color-brand-800: #b9dbc8;
+  --text-color-brand-900: #b9dbc8;
+  --text-color-sol-700: #fde047;
 }

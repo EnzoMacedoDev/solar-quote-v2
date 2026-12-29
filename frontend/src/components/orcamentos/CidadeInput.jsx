@@ -100,7 +100,7 @@ export default function CidadeInput({ value, onChange, error, ...props }) {
           role="listbox"
           aria-label="Cidades sugeridas"
           style={{ top: topo }}
-          className="absolute inset-x-0 z-20 max-h-64 overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg"
+          className="absolute inset-x-0 z-20 max-h-64 overflow-y-auto rounded-lg border border-slate-200 bg-superficie py-1 shadow-lg"
         >
           {sugestoes.map((rotulo, i) => {
             const [nome, uf] = rotulo.split(/ - (?=[A-Z]{2}$)/);

@@ -12,9 +12,9 @@ import { useContagemOrcamentos, useOrcamentos } from "../../hooks/useOrcamentos"
 import { ORDEM_STATUS, STATUS_ORCAMENTO } from "../../utils/statusOrcamento";
 
 const linkSecundario =
-  "inline-flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-50";
+  "inline-flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-superficie px-4 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-50";
 const linkPrimario =
-  "inline-flex h-10 items-center gap-2 rounded-lg bg-brand-900 px-4 text-sm font-medium text-white shadow-sm transition hover:bg-brand-950";
+  "inline-flex h-10 items-center gap-2 rounded-lg bg-acao px-4 text-sm font-medium text-white shadow-sm transition hover:bg-acao-forte";
 
 /** Visão geral: quantidade de orçamentos por status e os mais recentes (dados reais da API). */
 export default function DashboardPage() {

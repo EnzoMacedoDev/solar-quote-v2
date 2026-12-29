@@ -21,7 +21,7 @@ export default class ErrorBoundary extends Component {
     if (!this.state.erro) return this.props.children;
 
     return (
-      <div className="flex flex-col items-center rounded-xl border border-slate-200 bg-white px-6 py-14 text-center">
+      <div className="flex flex-col items-center rounded-xl border border-slate-200 bg-superficie px-6 py-14 text-center">
         <span className="mb-4 flex size-12 items-center justify-center rounded-xl bg-red-50 text-red-600">
           <TriangleAlert className="size-6" aria-hidden />
         </span>

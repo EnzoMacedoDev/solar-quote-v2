@@ -53,7 +53,7 @@ export function ToastProvider({ children }) {
             <div
               key={toast.id}
               role={toast.tipo === "error" ? "alert" : "status"}
-              className="pointer-events-auto flex w-full items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-lg motion-safe:animate-toast-in sm:w-96"
+              className="pointer-events-auto flex w-full items-start gap-3 rounded-xl border border-slate-200 bg-superficie p-4 shadow-lg motion-safe:animate-toast-in sm:w-96"
             >
               <Icone className={cn("mt-0.5 size-5 shrink-0", cor)} aria-hidden />
               <div className="min-w-0 flex-1 text-sm">

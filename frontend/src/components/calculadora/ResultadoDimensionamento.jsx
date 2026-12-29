@@ -27,7 +27,7 @@ export default function ResultadoDimensionamento({ resultado, quantidade, potenc
     <Card>
       <CardHeader title="Dimensionamento" description="Atualizado automaticamente conforme você altera os dados." />
       <div className="space-y-4 p-5" aria-live="polite">
-        <div className="rounded-xl bg-brand-950 p-5 text-white sm:p-6">
+        <div className="rounded-xl bg-destaque p-5 text-white sm:p-6">
           <div className="flex items-center justify-between">
             <p className="text-sm text-brand-200">Geração mensal estimada</p>
             <Sun className="size-5 text-sol-400" aria-hidden />

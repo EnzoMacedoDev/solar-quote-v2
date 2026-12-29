@@ -23,7 +23,7 @@ export default function FormField({ id, label, required, hint, error, className,
 /** Classes compartilhadas entre input e select. */
 export function classesCampo(erro) {
   return cn(
-    "h-10 w-full rounded-lg border bg-white text-sm text-slate-800 transition outline-none",
+    "h-10 w-full rounded-lg border bg-superficie text-sm text-slate-800 transition outline-none",
     "placeholder:text-slate-400 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500",
     erro
       ? "border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-500/15"

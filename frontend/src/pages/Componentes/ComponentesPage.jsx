@@ -205,7 +205,7 @@ export default function ComponentesPage() {
           </div>
           <aside className="border-t border-slate-100 bg-slate-50 p-6 lg:border-t-0 lg:border-l">
             <p className="text-xs font-medium tracking-wide text-slate-500 uppercase">Resumo</p>
-            <div className="mt-4 rounded-xl bg-brand-950 p-5 text-white">
+            <div className="mt-4 rounded-xl bg-destaque p-5 text-white">
               <p className="text-sm text-brand-200">Valor total</p>
               <p className="mt-1 text-2xl font-semibold">{formatarMoeda(0)}</p>
             </div>

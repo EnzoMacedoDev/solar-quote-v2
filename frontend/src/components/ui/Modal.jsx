@@ -94,7 +94,7 @@ export default function Modal({
         aria-labelledby={tituloId}
         aria-describedby={description ? descricaoId : undefined}
         className={cn(
-          "relative flex max-h-[95dvh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-xl",
+          "relative flex max-h-[95dvh] w-full flex-col overflow-hidden rounded-t-2xl bg-superficie shadow-xl",
           "motion-safe:animate-modal-in sm:max-h-[90dvh] sm:rounded-2xl",
           LARGURAS[size]
         )}
