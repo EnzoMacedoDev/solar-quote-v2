@@ -119,8 +119,8 @@ export default function ComponentesPage() {
           <TableBody>
             {[
               ["Maria Oliveira", "2026-12-10T10:00:00Z", 5.535, 18900, "APROVADO"],
-              ["Carlos Souza", "2026-12-12T10:00:00Z", 4.95, 15400, "AGUARDANDO_RETORNO"],
-              ["Ana Lima", "2026-12-13T10:00:00Z", 6.435, 21750, "EM_ELABORACAO"],
+              ["Carlos Souza", "2026-12-12T10:00:00Z", 4.95, 15400, "ENVIADO"],
+              ["Ana Lima", "2026-12-13T10:00:00Z", 6.435, 21750, "NAO_ENVIADO"],
             ].map(([cliente, data, kwp, valor, status]) => (
               <TableRow key={cliente}>
                 <TableCell className="font-medium text-slate-900">{cliente}</TableCell>

@@ -19,7 +19,7 @@ export default function IndicadorStatus({ rotulo, valor, icon: Icone, tom, para,
       className={cn(
         "group flex flex-col rounded-xl border bg-superficie p-5 transition",
         "hover:border-slate-300 hover:shadow-sm focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none",
-        destaque ? "border-brand-200" : "border-slate-200"
+        destaque ? "col-span-2 border-brand-200 md:col-span-1" : "border-slate-200"
       )}
     >
       <div className="flex items-start justify-between gap-3">

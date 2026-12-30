@@ -85,7 +85,7 @@ export default function DashboardPage() {
     <>
       {cabecalho}
       <div className="space-y-6">
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
           <IndicadorStatus rotulo="Total de orçamentos" valor={contagem?.total} icon={FileText} tom="brand" para="/orcamentos" destaque />
           {ORDEM_STATUS.map((status) => (
             <IndicadorStatus

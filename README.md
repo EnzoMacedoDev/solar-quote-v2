@@ -185,7 +185,7 @@ frontend/src/
 | GET | `/api/orcamentos?busca=&status=&pagina=0&tamanho=20` | sim | Lista paginada (mais recentes primeiro) |
 | GET | `/api/orcamentos/contagem` | sim | Total e quantidade por status |
 | GET | `/api/orcamentos/{id}` | sim | Orçamento completo |
-| POST | `/api/orcamentos` | sim | Cria (status inicial: Em elaboração) |
+| POST | `/api/orcamentos` | sim | Cria (status inicial: Não enviado) |
 | PUT | `/api/orcamentos/{id}` | sim | Edita (mantém os dados do painel da época se o painel não mudar) |
 | PATCH | `/api/orcamentos/{id}/status` | sim | Muda o status `{ status }` e registra no histórico |
 | GET | `/api/orcamentos/{id}/historico` | sim | Histórico de status |

@@ -107,7 +107,7 @@ public class OrcamentoService {
     }
 
     /**
-     * Cria o orçamento com status "Em elaboração":
+     * Cria o orçamento com status "Não enviado":
      * valida o painel, reaproveita ou cadastra o cliente, recalcula o dimensionamento,
      * grava itens e registra o status inicial no histórico.
      */
@@ -123,14 +123,14 @@ public class OrcamentoService {
 
         Orcamento orcamento = new Orcamento();
         orcamento.setCodigo(codigoService.proximoCodigo());
-        orcamento.setStatus(StatusOrcamento.EM_ELABORACAO);
+        orcamento.setStatus(StatusOrcamento.NAO_ENVIADO);
         orcamento.setCriadoPor(usuario);
         preencherDadosGerais(orcamento, dados, usuario);
         orcamento.definirSistema(montarSistema(new SistemaFotovoltaico(), painel, dados.quantidadePaineis()));
         orcamento.substituirItens(montarItens(dados.itensOuVazio()));
 
         Orcamento salvo = orcamentoRepository.save(orcamento);
-        historicoRepository.save(new HistoricoStatusOrcamento(salvo, null, StatusOrcamento.EM_ELABORACAO, usuario));
+        historicoRepository.save(new HistoricoStatusOrcamento(salvo, null, StatusOrcamento.NAO_ENVIADO, usuario));
 
         return OrcamentoMapper.detalhe(salvo);
     }

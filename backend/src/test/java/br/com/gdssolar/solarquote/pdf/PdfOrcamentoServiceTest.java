@@ -76,7 +76,7 @@ class PdfOrcamentoServiceTest {
                 41, 25420L, new BigDecimal("25.420"), new BigDecimal("3228.340"));
         return new OrcamentoDetalheResponse(
                 1L, "ORC-2026-0042", 1L, cliente, "Goiânia - GO",
-                StatusOrcamento.EM_ELABORACAO, sistema, itens,
+                StatusOrcamento.NAO_ENVIADO, sistema, itens,
                 valor(entrada), valor(instalacao), valor(total), valor(semDesconto), nomeOferta,
                 "Enzo Macedo", Instant.parse("2026-12-14T13:00:00Z"), Instant.now());
     }

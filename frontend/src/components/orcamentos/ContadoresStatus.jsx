@@ -28,7 +28,7 @@ export default function ContadoresStatus({ contagem, selecionado, onSelecionar }
   ];
 
   return (
-    <div role="radiogroup" aria-label="Filtrar por status" className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+    <div role="radiogroup" aria-label="Filtrar por status" className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
       {opcoes.map(({ chave, rotulo, icone: Icone, tom, valor }) => {
         const ativo = selecionado === chave;
         return (
@@ -41,6 +41,7 @@ export default function ContadoresStatus({ contagem, selecionado, onSelecionar }
             className={cn(
               "flex items-center gap-3 rounded-xl border bg-superficie p-3.5 text-left transition",
               "focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none",
+              chave === "" && "col-span-2 sm:col-span-1",
               ativo ? "border-brand-600 ring-1 ring-brand-600" : "border-slate-200 hover:border-slate-300"
             )}
           >

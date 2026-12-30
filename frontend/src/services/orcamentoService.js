@@ -8,7 +8,7 @@ export async function listarOrcamentos({ busca = "", status = "", pagina = 0, ta
   return data;
 }
 
-/** Retorna { total, porStatus: { EM_ELABORACAO: 3, ... } } */
+/** Retorna { total, porStatus: { NAO_ENVIADO: 3, ... } } */
 export async function contarOrcamentos() {
   const { data } = await api.get("/orcamentos/contagem");
   return data;
