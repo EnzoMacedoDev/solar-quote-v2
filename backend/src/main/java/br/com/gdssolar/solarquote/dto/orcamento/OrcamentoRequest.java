@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
@@ -26,6 +27,12 @@ public record OrcamentoRequest(
         @NotBlank(message = "Informe o local da instalação.")
         @Size(max = 150, message = "O local pode ter no máximo 150 caracteres.")
         String localInstalacao,
+
+        /** Opcional: DDD + número, só dígitos. */
+        @Pattern(regexp = "[1-9][1-9][0-9]{8,9}", message = "Informe o DDD e o número do telefone.")
+        String telefone,
+
+        Boolean telefoneWhatsapp,
 
         @NotNull(message = "Selecione o painel.")
         Long painelId,

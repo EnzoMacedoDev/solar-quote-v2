@@ -201,6 +201,8 @@ public class OrcamentoService {
     private void preencherDadosGerais(Orcamento orcamento, OrcamentoRequest dados, Usuario dono) {
         orcamento.setCliente(clienteService.obterOuCriar(dados.clienteNome(), dono));
         orcamento.setLocalInstalacao(dados.localInstalacao().trim());
+        orcamento.setTelefone(dados.telefone());
+        orcamento.setTelefoneWhatsapp(dados.telefone() != null && Boolean.TRUE.equals(dados.telefoneWhatsapp()));
         orcamento.setValorEntrada(dados.valorEntrada());
         orcamento.setValorInstalacao(dados.valorInstalacao());
         orcamento.setValorTotal(dados.valorTotal());

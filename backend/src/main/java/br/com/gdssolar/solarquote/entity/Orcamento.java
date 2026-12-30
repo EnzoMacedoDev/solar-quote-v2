@@ -48,6 +48,14 @@ public class Orcamento {
     @Column(name = "local_instalacao", nullable = false, length = 150)
     private String localInstalacao;
 
+    /** DDD + número, só dígitos (opcional). Fica no orçamento: clientes com o mesmo nome são reaproveitados. */
+    @Column(length = 11)
+    private String telefone;
+
+    /** Se o telefone acima é WhatsApp. Sempre falso quando não há telefone. */
+    @Column(name = "telefone_whatsapp", nullable = false)
+    private boolean telefoneWhatsapp;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
     private StatusOrcamento status;

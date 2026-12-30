@@ -1,17 +1,7 @@
 import { useState } from "react";
 import { gerarPdfOrcamento } from "../services/orcamentoService";
+import { baixarArquivo } from "../utils/arquivos";
 import { useToast } from "./useToast";
-
-function baixarArquivo(blob, nome) {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = nome;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
-}
 
 /**
  * Gera o PDF de um orçamento para visualizar (nova aba) ou baixar.

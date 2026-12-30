@@ -51,6 +51,8 @@ public final class OrcamentoMapper {
                 o.getCliente().getId(),
                 o.getCliente().getNome(),
                 o.getLocalInstalacao(),
+                o.getTelefone(),
+                o.isTelefoneWhatsapp(),
                 o.getStatus(),
                 sistema,
                 itens,

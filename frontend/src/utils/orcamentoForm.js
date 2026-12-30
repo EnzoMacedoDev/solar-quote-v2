@@ -1,6 +1,7 @@
 import { validarQuantidade } from "./dimensionamento.js";
 import { decimalParaCampo, lerDecimal, temNoMaximoCasas } from "./numeros.js";
 import { TIPO_OFERTA_PADRAO, TIPOS_OFERTA } from "./oferta.js";
+import { formatarTelefone, limparTelefone, validarTelefone } from "./telefone.js";
 
 let proximaChave = 1;
 
@@ -13,6 +14,8 @@ export function formularioVazio(inicial = {}) {
   return {
     clienteNome: "",
     localInstalacao: "",
+    telefone: "",
+    telefoneWhatsapp: true,
     painelId: "",
     quantidadePaineis: "",
     itens: [],
@@ -36,6 +39,8 @@ export function formularioDoOrcamento(orcamento) {
   return formularioVazio({
     clienteNome: orcamento.clienteNome,
     localInstalacao: orcamento.localInstalacao,
+    telefone: formatarTelefone(orcamento.telefone),
+    telefoneWhatsapp: orcamento.telefone ? orcamento.telefoneWhatsapp : true,
     painelId: String(orcamento.sistema.painelId),
     quantidadePaineis: String(orcamento.sistema.quantidadePaineis),
     itens: orcamento.itens.map((item) =>
@@ -75,6 +80,8 @@ export function validarOrcamento(f) {
   if (!f.localInstalacao.trim()) erros.localInstalacao = "Informe o local da instalação.";
   else if (f.localInstalacao.trim().length > 150) erros.localInstalacao = "Máximo de 150 caracteres.";
 
+  definir("telefone", validarTelefone(f.telefone));
+
   if (!f.painelId) erros.painelId = "Selecione o painel.";
   definir("quantidadePaineis", validarQuantidade(f.quantidadePaineis));
 
@@ -112,6 +119,8 @@ export function montarPayload(f) {
   return {
     clienteNome: f.clienteNome.trim(),
     localInstalacao: f.localInstalacao.trim(),
+    telefone: limparTelefone(f.telefone) || null,
+    telefoneWhatsapp: Boolean(limparTelefone(f.telefone)) && f.telefoneWhatsapp,
     painelId: Number(f.painelId),
     quantidadePaineis: Number(f.quantidadePaineis),
     itens: f.itens.map((item) => ({

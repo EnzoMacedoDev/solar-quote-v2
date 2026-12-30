@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { BadgePercent, CircleAlert, FileText, Gauge, SolarPanel, User, Wallet } from "lucide-react";
+import { BadgePercent, CircleAlert, FileText, Gauge, Phone, SolarPanel, User, Wallet } from "lucide-react";
 import QuantidadeInput from "../calculadora/QuantidadeInput";
 import Checkbox from "../ui/Checkbox";
 import SegmentedControl from "../ui/SegmentedControl";
@@ -20,6 +20,7 @@ import { useToast } from "../../hooks/useToast";
 import { atualizarOrcamento, criarOrcamento } from "../../services/orcamentoService";
 import { calcularDimensionamento } from "../../utils/dimensionamento";
 import { formatarData, formatarKwh, formatarKwp, formatarWp } from "../../utils/formatadores";
+import { formatarTelefone } from "../../utils/telefone";
 import { formularioDoOrcamento, formularioVazio, montarPayload, validarOrcamento } from "../../utils/orcamentoForm";
 
 function Medida({ rotulo, valor }) {
@@ -175,6 +176,28 @@ function FormularioOrcamento({ orcamento, inicial, onClose, onSalvo }) {
             <div className="grid gap-4 sm:grid-cols-2">
               <ClienteInput value={form.clienteNome} onChange={(v) => alterar("clienteNome", v)} error={erros.clienteNome} data-autofocus />
               <CidadeInput value={form.localInstalacao} onChange={(v) => alterar("localInstalacao", v)} error={erros.localInstalacao} />
+              <Input
+                label="Telefone"
+                type="tel"
+                icon={Phone}
+                autoComplete="off"
+                placeholder="(62) 99999-8888"
+                hint="Opcional. Informe o DDD."
+                maxLength={20}
+                value={form.telefone}
+                onChange={(e) => alterar("telefone", e.target.value)}
+                onBlur={() => alterar("telefone", formatarTelefone(form.telefone))}
+                error={erros.telefone}
+              />
+              {form.telefone.trim() && (
+                <div className="sm:pt-[26px]">
+                  <Checkbox
+                    label="Este número é WhatsApp"
+                    checked={form.telefoneWhatsapp}
+                    onChange={(marcado) => alterar("telefoneWhatsapp", marcado)}
+                  />
+                </div>
+              )}
             </div>
           </SecaoFormulario>
 

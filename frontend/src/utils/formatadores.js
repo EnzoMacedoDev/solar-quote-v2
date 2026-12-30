@@ -1,4 +1,4 @@
-import { arredondar } from "./numeros";
+import { arredondar } from "./numeros.js";
 
 const formatadorMoeda = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 const formatadoresNumero = new Map();

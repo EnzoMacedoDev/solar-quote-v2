@@ -13,6 +13,8 @@ public record OrcamentoDetalheResponse(
         Long clienteId,
         String clienteNome,
         String localInstalacao,
+        String telefone,
+        boolean telefoneWhatsapp,
         StatusOrcamento status,
         Sistema sistema,
         List<Item> itens,

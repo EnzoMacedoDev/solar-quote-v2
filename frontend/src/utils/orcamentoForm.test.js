@@ -117,3 +117,16 @@ test("oferta: edição de orçamento com oferta volta marcada", () => {
   assert.equal(f.tipoOferta, "BLACK FRIDAY");
   assert.equal(f.valorSemDesconto, "49572,00");
 });
+
+test("telefone: opcional, vai só com números e perde o WhatsApp quando vazio", () => {
+  const f = valido();
+  assert.equal(montarPayload(f).telefone, null);
+  assert.equal(montarPayload(f).telefoneWhatsapp, false);
+  f.telefone = "(62) 99999-8888";
+  assert.equal(montarPayload(f).telefone, "62999998888");
+  assert.equal(montarPayload(f).telefoneWhatsapp, true);
+  f.telefoneWhatsapp = false;
+  assert.equal(montarPayload(f).telefoneWhatsapp, false);
+  f.telefone = "abc";
+  assert.ok(validarOrcamento(f).telefone);
+});

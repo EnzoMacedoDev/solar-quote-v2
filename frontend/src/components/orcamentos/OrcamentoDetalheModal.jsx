@@ -1,17 +1,19 @@
 import { useCallback, useEffect, useState } from "react";
-import { Download, FileText, History, ListChecks, Pencil, RefreshCw, SolarPanel, Trash2, User, Wallet } from "lucide-react";
+import { Download, FileText, History, ListChecks, MessageCircle, Pencil, RefreshCw, SolarPanel, Trash2, User, Wallet } from "lucide-react";
 import Button from "../ui/Button";
 import { rotuloOferta } from "../../utils/oferta";
 import Modal from "../ui/Modal";
 import Select from "../ui/Select";
 import { PageLoader } from "../ui/Spinner";
 import StatusBadge from "../ui/StatusBadge";
+import EnviarWhatsappModal from "./EnviarWhatsappModal";
 import HistoricoStatus from "./HistoricoStatus";
 import SecaoFormulario from "./SecaoFormulario";
 import { usePdfOrcamento } from "../../hooks/usePdfOrcamento";
 import { useToast } from "../../hooks/useToast";
 import { alterarStatusOrcamento, buscarHistoricoOrcamento, buscarOrcamento } from "../../services/orcamentoService";
 import { formatarData, formatarKwh, formatarKwp, formatarMoeda, formatarNumero, formatarWp } from "../../utils/formatadores";
+import { formatarTelefone } from "../../utils/telefone";
 import { ORDEM_STATUS, STATUS_ORCAMENTO } from "../../utils/statusOrcamento";
 
 const OPCOES_STATUS = ORDEM_STATUS.map((s) => ({ value: s, label: STATUS_ORCAMENTO[s].rotulo }));
@@ -37,6 +39,7 @@ export default function OrcamentoDetalheModal({ orcamentoId, onClose, onEditar, 
   const [erro, setErro] = useState(null);
   const [novoStatus, setNovoStatus] = useState("");
   const [salvandoStatus, setSalvandoStatus] = useState(false);
+  const [enviando, setEnviando] = useState(false);
 
   const carregar = useCallback(async () => {
     if (!orcamentoId) return;
@@ -54,14 +57,16 @@ export default function OrcamentoDetalheModal({ orcamentoId, onClose, onEditar, 
   useEffect(() => {
     setOrcamento(null);
     setHistorico([]);
+    setEnviando(false);
     carregar();
   }, [carregar]);
 
-  const salvarStatus = async () => {
+  const mudarStatus = async (status) => {
     setSalvandoStatus(true);
     try {
-      const atualizado = await alterarStatusOrcamento(orcamento.id, novoStatus);
+      const atualizado = await alterarStatusOrcamento(orcamento.id, status);
       setOrcamento(atualizado);
+      setNovoStatus(atualizado.status);
       setHistorico(await buscarHistoricoOrcamento(orcamento.id));
       toast.success(`${atualizado.codigo} agora está "${STATUS_ORCAMENTO[atualizado.status].rotulo}"`, "Status alterado");
       onAlterado?.();
@@ -70,6 +75,12 @@ export default function OrcamentoDetalheModal({ orcamentoId, onClose, onEditar, 
     } finally {
       setSalvandoStatus(false);
     }
+  };
+
+  // o envio pelo WhatsApp já marca como enviado (dá para voltar atrás em "Alterar para")
+  const aoEnviarWhatsapp = () => {
+    setEnviando(false);
+    if (orcamento.status === "NAO_ENVIADO") mudarStatus("ENVIADO");
   };
 
   let corpo;
@@ -99,7 +110,7 @@ export default function OrcamentoDetalheModal({ orcamentoId, onClose, onEditar, 
               onChange={(e) => setNovoStatus(e.target.value)}
               className="w-52"
             />
-            <Button variant="primary" onClick={salvarStatus} loading={salvandoStatus} disabled={novoStatus === orcamento.status}>
+            <Button variant="primary" onClick={() => mudarStatus(novoStatus)} loading={salvandoStatus} disabled={novoStatus === orcamento.status}>
               Salvar
             </Button>
           </div>
@@ -109,6 +120,9 @@ export default function OrcamentoDetalheModal({ orcamentoId, onClose, onEditar, 
           <dl className="grid gap-4 sm:grid-cols-2">
             <Campo rotulo="Nome">{orcamento.clienteNome}</Campo>
             <Campo rotulo="Local da instalação">{orcamento.localInstalacao}</Campo>
+            {orcamento.telefone && (
+              <Campo rotulo={orcamento.telefoneWhatsapp ? "Telefone (WhatsApp)" : "Telefone"}>{formatarTelefone(orcamento.telefone)}</Campo>
+            )}
           </dl>
         </SecaoFormulario>
 
@@ -164,34 +178,45 @@ export default function OrcamentoDetalheModal({ orcamentoId, onClose, onEditar, 
   }
 
   return (
-    <Modal
-      open={Boolean(orcamentoId)}
-      onClose={onClose}
-      preventClose={salvandoStatus}
-      size="lg"
-      icon={FileText}
-      title={orcamento ? orcamento.codigo : "Orçamento"}
-      description={
-        orcamento
-          ? `Criado em ${formatarData(orcamento.criadoEm)} por ${orcamento.criadoPorNome} · atualizado em ${formatarData(orcamento.atualizadoEm)}`
-          : undefined
-      }
-      footer={
-        orcamento && (
-          <>
-            <Button variant="danger-ghost" icon={Trash2} onClick={() => onExcluir(orcamento)} className="sm:mr-auto">
-              Excluir
-            </Button>
-            <Button icon={Pencil} onClick={() => onEditar(orcamento)}>Editar</Button>
-            <Button icon={Download} onClick={() => pdf.baixar(orcamento)} disabled={pdf.gerando !== null}>Baixar PDF</Button>
-            <Button variant="primary" icon={FileText} onClick={() => pdf.visualizar(orcamento)} loading={pdf.gerando === orcamento.id}>
-              Visualizar PDF
-            </Button>
+    <>
+      <Modal
+        open={Boolean(orcamentoId)}
+        onClose={onClose}
+        preventClose={salvandoStatus}
+        size="lg"
+        icon={FileText}
+        title={orcamento ? orcamento.codigo : "Orçamento"}
+        description={
+          orcamento
+            ? `Criado em ${formatarData(orcamento.criadoEm)} por ${orcamento.criadoPorNome} · atualizado em ${formatarData(orcamento.atualizadoEm)}`
+            : undefined
+        }
+        footer={
+          orcamento && (
+            <>
+              <Button variant="danger-ghost" icon={Trash2} onClick={() => onExcluir(orcamento)} className="sm:mr-auto">
+                Excluir
+              </Button>
+              <Button icon={Pencil} onClick={() => onEditar(orcamento)}>Editar</Button>
+              <Button icon={Download} onClick={() => pdf.baixar(orcamento)} disabled={pdf.gerando !== null}>Baixar PDF</Button>
+              {orcamento.telefone && orcamento.telefoneWhatsapp && (
+                <Button icon={MessageCircle} onClick={() => setEnviando(true)}>WhatsApp</Button>
+              )}
+              <Button variant="primary" icon={FileText} onClick={() => pdf.visualizar(orcamento)} loading={pdf.gerando === orcamento.id}>
+                Visualizar PDF
+              </Button>
           </>
         )
       }
     >
       {corpo}
     </Modal>
+    <EnviarWhatsappModal
+      open={enviando && Boolean(orcamento)}
+      orcamento={orcamento}
+      onClose={() => setEnviando(false)}
+      onEnviado={aoEnviarWhatsapp}
+    />
+    </>
   );
 }
